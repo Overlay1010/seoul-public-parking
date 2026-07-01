@@ -34,8 +34,7 @@ st.set_page_config(
     layout="wide"                  # 화면 넓게 사용 (대시보드용)
 )
 
-st.title("🚗 서울시 공영주차장 분석 대시보드")
-st.write("API + 크롤링 데이터를 기반으로 시각화한 페이지")
+st.title("🚗 서울시 공영주차장")
 
 # =========================
 # 📌 데이터 로딩 (캐싱 적용)
@@ -80,12 +79,7 @@ st.divider()
 # =========================
 # 📋 데이터 테이블 출력
 # =========================
-st.header("📋 주차장 전체 데이터")
-
-st.dataframe(
-    df,
-    use_container_width=True  # 화면 넓이에 맞게 출력
-)
+st.header("")
 
 st.divider()
 
