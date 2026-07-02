@@ -88,6 +88,12 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# 작은 뒤로가기 버튼 (홈으로 복귀. 검색어/선택 상태는 그대로 유지)
+back_col, _ = st.columns([1, 9])
+with back_col:
+    if st.button("⬅️ 뒤로", key="btn_analysis_back"):
+        st.switch_page("home.py")
+
 
 def _to_bool(series: pd.Series) -> pd.Series:
     """
@@ -297,7 +303,8 @@ if {"카카오별점", "카카오리뷰수"}.issubset(review_df.columns):
 
             row_cols[1].write(row.get("pk_name", "-"))
             row_cols[2].write(row.get("district", "-"))
-            row_cols[3].write(row.get("카카오별점", "-"))
+            평점_val = row.get("카카오별점")
+            row_cols[3].write(평점_val if pd.notna(평점_val) else "리뷰없음")
             리뷰수_val = row.get("카카오리뷰수")
             row_cols[4].write(int(리뷰수_val) if pd.notna(리뷰수_val) else "-")
 
@@ -329,6 +336,7 @@ if {"카카오별점", "카카오리뷰수"}.issubset(review_df.columns):
                 }
             ).reset_index(drop=True)
             grid_df["리뷰수"] = grid_df["리뷰수"].apply(lambda v: int(v) if pd.notna(v) else 0)
+            grid_df["평점"] = grid_df["평점"].apply(lambda v: v if pd.notna(v) else "리뷰없음")
 
             gb = GridOptionsBuilder.from_dataframe(grid_df)
             gb.configure_column("코드", hide=True)
@@ -388,12 +396,15 @@ if {"카카오별점", "카카오리뷰수"}.issubset(review_df.columns):
                     kakao_url = sel.get("카카오URL")
                 kakao_url = str(kakao_url).strip() if pd.notna(kakao_url) else ""
 
+                sel_rating = sel.get("카카오별점")
+                rating_html = f"⭐ {sel_rating}점" if pd.notna(sel_rating) else "리뷰없음"
+
                 st.write("")
                 st.markdown(
                     f"""
                     <div class="stat-card">
                         <div class="label">{sel.get('pk_name', '-')} · 카카오 리뷰</div>
-                        <div class="value">⭐ {sel.get('카카오별점', '-')}점</div>
+                        <div class="value">{rating_html}</div>
                         <div class="sub">리뷰 {int(sel['카카오리뷰수']) if pd.notna(sel.get('카카오리뷰수')) else 0}건</div>
                     </div>
                     """,

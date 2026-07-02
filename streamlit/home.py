@@ -368,6 +368,9 @@ col_rename = {
 }
 
 table_df = base_df[show_cols].rename(columns=col_rename).reset_index(drop=True)
+if "기본요금" in table_df.columns:
+    # DB에서 float(예: 400.0)로 내려오는 기본요금을 화면에는 정수로 보여준다.
+    table_df["기본요금"] = pd.to_numeric(table_df["기본요금"], errors="coerce").fillna(0).astype(int)
 if "전기차충전소여부" in table_df.columns:
     table_df["전기차충전소여부"] = (
         table_df["전기차충전소여부"].fillna("N").astype(str).str.upper().replace({"": "N"})
