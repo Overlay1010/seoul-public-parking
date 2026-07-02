@@ -41,6 +41,11 @@ GRADE_LABEL = {
 # =========================
 if "search_query" not in st.session_state:
     st.session_state.search_query = None
+if "analysis_focus_pk_code" not in st.session_state:
+    # 분석 페이지로 넘어갈 때, 특정 주차장 하나만 딱 골라서 보여주고 싶을 때 쓰는 값.
+    # (이름으로 검색하면 같은 지하철역 근처 다른 주차장까지 같이 걸리기 때문에,
+    #  주차장코드로 정확히 하나만 지정해서 넘긴다.)
+    st.session_state.analysis_focus_pk_code = None
 
 # =========================
 # 🎨 공통 스타일
@@ -78,13 +83,15 @@ def search_parking(data: pd.DataFrame, query: str) -> pd.DataFrame:
     mask = pd.Series(False, index=data.index)
 
     # 이름 / 주소는 기존처럼 단순 포함 검색
+    # (pandas 3.0+의 nullable "str" dtype은 astype(str)만으로는 NaN이 "nan" 문자열로
+    #  바뀌지 않고 float NaN으로 남는 경우가 있어, fillna로 먼저 문자열을 보장한다.)
     for c in ["pk_name", "pk_address"]:
         if c in data.columns:
-            mask |= data[c].astype(str).str.contains(query, case=False, na=False)
+            mask |= data[c].fillna("").astype(str).str.contains(query, case=False, na=False)
 
     # 최근접역명은 '역' 접미사를 떼고 양방향으로 비교 (인접권역 기반 매칭)
     if "최근접역명" in data.columns:
-        station = data["최근접역명"].astype(str)
+        station = data["최근접역명"].fillna("").astype(str)
         station_norm = station.str.replace("역", "", regex=False)
 
         mask |= station.str.contains(query, case=False, na=False)
@@ -175,6 +182,7 @@ if st.session_state.search_query is None:
 
     if submitted:
         st.session_state.search_query = query.strip()
+        st.session_state.analysis_focus_pk_code = None
         st.rerun()
 
     st.stop()
@@ -199,7 +207,7 @@ base_df = search_parking(df, st.session_state.search_query)
 back_col, _ = st.columns([1, 9])
 with back_col:
     st.button("⬅️뒤로", key="btn_back",
-              on_click=lambda: st.session_state.update(search_query=None))
+              on_click=lambda: st.session_state.update(search_query=None, analysis_focus_pk_code=None))
 
 # =========================================================================
 # 🚫 검색 결과 없음: 중앙 카드만 표시하고 이하 내용 중단
@@ -430,13 +438,25 @@ else:
                     st.rerun()
 
 st.write("")
-btn_col1, btn_col2, btn_col3 = st.columns([2, 1, 1])
+btn_col1, btn_col2, btn_col3, btn_col4 = st.columns([2, 1, 1, 1])
 with btn_col2:
     if st.button("🗺️ 지도로 보기", use_container_width=True, key="btn_map"):
         st.switch_page("pages/지도.py")
 with btn_col3:
+    if st.button("📊 분석", use_container_width=True, key="btn_analysis"):
+        # 특정 주차장을 선택해둔 상태라면 그 주차장 코드로 정확히 하나만,
+        # 선택하지 않았다면 지금 검색 결과(search_query) 그대로 분석 페이지로 넘긴다.
+        # (이름으로만 넘기면 같은 지하철역 근처의 다른 주차장까지 같이 걸릴 수 있어
+        #  코드를 별도로 넘겨서 정확히 하나만 뜨게 한다.)
+        if st.session_state.selected_pk_code:
+            st.session_state.search_query = st.session_state.selected_pk_name
+            st.session_state.analysis_focus_pk_code = st.session_state.selected_pk_code
+        else:
+            st.session_state.analysis_focus_pk_code = None
+        st.switch_page("pages/analysis.py")
+with btn_col4:
     st.button("🔄 새로 검색", use_container_width=True, key="btn_reset",
-              on_click=lambda: st.session_state.update(search_query=None))
+              on_click=lambda: st.session_state.update(search_query=None, analysis_focus_pk_code=None))
 
 st.divider()
 

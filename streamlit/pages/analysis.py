@@ -156,14 +156,54 @@ with r2:
     else:
         st.info("사용자 리뷰 데이터가 없습니다.")
 
-st.markdown("**카카오 평점 Top 10** (리뷰 5건 이상)")
+def search_parking(data: pd.DataFrame, query: str) -> pd.DataFrame:
+    """
+    이름 / 주소 / 최근접역명을 통합해서 검색 (home.py의 search_parking과 동일한 로직)
+    - 역명은 '역' 접미사 유무에 상관없이, 양방향(포함관계)으로 매칭
+    """
+    if not query:
+        return data
+    query = query.strip()
+    query_norm = query[:-1] if query.endswith("역") else query
+    mask = pd.Series(False, index=data.index)
+    for c in ["pk_name", "pk_address"]:
+        if c in data.columns:
+            # pandas 3.0+의 nullable "str" dtype에서는 astype(str)이 NaN을 "nan" 문자열로
+            # 바꿔주지 않고 그대로 float NaN으로 남겨두는 경우가 있어, fillna를 먼저 해서
+            # 문자열임을 보장한다 (안 그러면 아래 'in' 비교에서 TypeError 발생).
+            mask |= data[c].fillna("").astype(str).str.contains(query, case=False, na=False)
+    if "최근접역명" in data.columns:
+        station = data["최근접역명"].fillna("").astype(str)
+        station_norm = station.str.replace("역", "", regex=False)
+        mask |= station.str.contains(query, case=False, na=False)
+        mask |= station_norm.str.contains(query_norm, case=False, na=False)
+        mask |= station_norm.apply(lambda s: s != "" and s in query_norm)
+    return data[mask]
+
+
+search_query = st.session_state.get("search_query", None)
+focus_pk_code = st.session_state.get("analysis_focus_pk_code", None)
+
+if focus_pk_code:
+    st.markdown(f"**카카오 평점 - '{search_query}'**")
+elif search_query:
+    st.markdown(f"**카카오 평점 - '{search_query}' 검색 결과**")
+else:
+    st.markdown("**카카오 평점 - 전체 주차장**")
+    st.caption("홈 화면에서 주차장을 검색하면 그 결과가 여기에 표시됩니다.")
+
 if {"카카오별점", "카카오리뷰수"}.issubset(review_df.columns):
-    top10 = (
-        review_df[review_df["카카오리뷰수"].fillna(0) >= 5]
-        .sort_values("카카오별점", ascending=False)
-        .head(10)
-        .reset_index(drop=True)
-    )
+    if focus_pk_code:
+        # 홈에서 특정 주차장 하나를 선택하고 넘어온 경우: 이름 검색이 아니라
+        # 주차장코드로 정확히 하나만 매칭한다 (이름 검색은 같은 역 근처의
+        # 다른 주차장까지 함께 걸릴 수 있어서 여기서는 쓰지 않는다).
+        top10 = review_df[review_df["pk_code"] == focus_pk_code].reset_index(drop=True)
+    else:
+        top10 = (
+            search_parking(review_df, search_query)
+            .sort_values("카카오별점", ascending=False, na_position="last")
+            .reset_index(drop=True)
+        )
 
     if len(top10):
         if "selected_kakao_pk_code" not in st.session_state:
@@ -171,6 +211,14 @@ if {"카카오별점", "카카오리뷰수"}.issubset(review_df.columns):
 
         TOP10_COL_WIDTHS = [1, 3, 2, 1, 1]
         TOP10_HEADERS = ["", "주차장명", "구", "평점", "리뷰수"]
+
+        def render_top10_header():
+            header_cols = st.columns(TOP10_COL_WIDTHS)
+            for hc, h in zip(header_cols, TOP10_HEADERS):
+                if h:
+                    hc.markdown(f'<div class="table-header-box">{h}</div>', unsafe_allow_html=True)
+                else:
+                    hc.markdown("&nbsp;", unsafe_allow_html=True)
 
         def render_top10_row(row, key_suffix):
             row_cols = st.columns(TOP10_COL_WIDTHS)
@@ -196,18 +244,11 @@ if {"카카오별점", "카카오리뷰수"}.issubset(review_df.columns):
                 st.session_state.selected_kakao_pk_code = None
                 st.rerun()
             else:
-                header_cols = st.columns(TOP10_COL_WIDTHS)
-                for hc, h in zip(header_cols, TOP10_HEADERS):
-                    hc.markdown(f"**{h}**")
-                st.markdown("<hr style='margin: 4px 0;'>", unsafe_allow_html=True)
-
+                render_top10_header()
                 render_top10_row(sel_match.iloc[0], key_suffix="selected")
         else:
             # ---- 전체 Top10 목록 ----
-            header_cols = st.columns(TOP10_COL_WIDTHS)
-            for hc, h in zip(header_cols, TOP10_HEADERS):
-                hc.markdown(f"**{h}**")
-            st.markdown("<hr style='margin: 4px 0;'>", unsafe_allow_html=True)
+            render_top10_header()
 
             for idx, row in top10.iterrows():
                 render_top10_row(row, key_suffix=idx)
@@ -256,8 +297,14 @@ if {"카카오별점", "카카오리뷰수"}.issubset(review_df.columns):
         with btn_col3:
             if st.button("🔄 새로 검색", use_container_width=True, key="btn_analysis_reset_search"):
                 st.session_state.search_query = None
+                st.session_state.analysis_focus_pk_code = None
                 st.switch_page("home.py")
     else:
-        st.info("리뷰 5건 이상인 주차장이 아직 없습니다.")
+        if focus_pk_code:
+            st.info(f"'{search_query}' 주차장 정보를 찾을 수 없습니다.")
+        elif search_query:
+            st.info(f"'{search_query}'에 해당하는 주차장이 없습니다.")
+        else:
+            st.info("표시할 주차장이 없습니다.")
 else:
     st.info("카카오 리뷰 데이터가 없습니다.")

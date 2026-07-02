@@ -111,6 +111,25 @@ def apply_common_style():
             margin-right: 6px;
         }
 
+        /* ---- 표 헤더를 박스(칩) 모양으로 ---- */
+        .table-header-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 2.6rem;
+            width: 100%;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            background: #1e293b;
+            color: #f1f5f9 !important;
+            font-weight: 700 !important;
+            font-size: 0.85rem !important;
+            text-align: center;
+            box-sizing: border-box;
+            padding: 0.3rem 0.5rem;
+            line-height: 1.25;
+        }
+
         /* ---- 버튼 공통 ---- */
         .stButton button {
             height: 2.7rem;
