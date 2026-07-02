@@ -1,5 +1,5 @@
 """
-database/clean_pk_name.py
+preprocessing/pk_name_preprocess.py
 
 [역할]
 - parking 테이블의 pk_name 값을 파이썬으로 정제
@@ -8,7 +8,7 @@ database/clean_pk_name.py
   3) 끝에 '주차장'이 없으면 붙여줌   예: '압구정 428' -> '압구정 428 주차장'
 
 [실행]
-python database/clean_pk_name.py
+python preprocessing/pk_name_preprocess.py
 """
 
 import sys, os
@@ -18,10 +18,11 @@ import re
 import pymysql
 from config import DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME
 
-BATCH = 500
+BATCH = 500  # UPDATE 쿼리를 한 번에 몇 건씩 묶어서 실행할지
 
 
 def get_connection():
+    """config.py에 설정된 DB 접속 정보로 MySQL 커넥션을 만들어 반환한다."""
     return pymysql.connect(
         host=DB_HOST, port=DB_PORT,
         user=DB_USER, password=DB_PASSWORD,

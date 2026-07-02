@@ -1,10 +1,32 @@
+"""
+review_preprocess.py
+
+[역할]
+- crawler/google_crawler_after_kakao.py가 만든 리뷰 크롤링 결과(카카오맵/구글맵
+  매칭 데이터)를 DB 적재용으로 최종 정리한다.
+
+[기능]
+1. '조건 불일치'로 표시된 매칭 실패 행 삭제
+2. 별점/리뷰수 등 문자 컬럼을 숫자로 통일
+3. 한글 컬럼명을 DB 스키마에 맞는 영어 컬럼명으로 변경(rename)
+
+[입력]
+- data/crawled/google_review_after_kakao.csv
+
+[출력]
+- data/processed/parking_review_crawled.csv
+
+[실행]
+python preprocessing/review_preprocess.py
+"""
+
 import pandas as pd
 import os
 
 
 # 최종 조건 불일치 행 삭제
 # 열마다 문자와 숫자 통일
-# 한글 열 이름 영어로 변경 
+# 한글 열 이름 영어로 변경
 
 # ==========================================
 # 1. 데이터 불러오기

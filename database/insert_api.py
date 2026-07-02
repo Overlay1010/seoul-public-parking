@@ -40,6 +40,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 def get_connection():
+    """.env(DB_HOST/PORT/USER/PASSWORD/NAME)로 MySQL 커넥션을 만든다.
+    autocommit=False → 적재 도중 오류 나면 main()에서 rollback 가능."""
     return pymysql.connect(
         host     = os.getenv("DB_HOST", "localhost"),
         port     = int(os.getenv("DB_PORT", 3306)),
@@ -88,6 +90,8 @@ def _dt(v) -> datetime | None:
     return None
 
 def find_latest(pattern: str) -> Path | None:
+    """glob 패턴(pattern)에 맞는 파일 중 가장 최근에 수정된 파일을 찾는다.
+    프로젝트 루트 기준으로 먼저 찾고, 없으면 PROCESSED_DIR 안에서 파일명만으로 다시 찾는다."""
     files = sorted(Path(".").glob(pattern), key=os.path.getmtime, reverse=True)
     if not files:
         files = sorted(PROCESSED_DIR.glob(pattern.split("/")[-1]),
@@ -127,6 +131,8 @@ def load_ev_charge_map() -> dict[str, str]:
     return ev_map
 
 def batch_insert(conn, sql: str, records: list, label: str):
+    """records 리스트를 BATCH(500)건씩 끊어서 executemany + commit을 반복 실행하며
+    진행률(label)을 출력한다. insert_subway/insert_parking/insert_score가 공통으로 사용."""
     total = len(records)
     with conn.cursor() as cur:
         for i in range(0, total, BATCH):
@@ -194,6 +200,8 @@ def insert_subway(conn, rows: list[dict]) -> dict[str, int]:
 # 2. parking
 # ─────────────────────────────────────────────
 def insert_parking(conn, rows: list[dict], ev_map: dict[str, str] | None = None):
+    """CSV 각 행을 parking 테이블 컬럼 형식으로 변환해 INSERT ~ ON DUPLICATE KEY UPDATE로
+    적재한다. ev_map(pk_code -> Y/N)으로 ev_charge_yn 컬럼 값을 채워 넣는다."""
     print("\n【2】 parking 테이블 적재")
 
     ev_map = ev_map or {}
@@ -275,6 +283,9 @@ def insert_parking(conn, rows: list[dict], ev_map: dict[str, str] | None = None)
 # 3. parking_score
 # ─────────────────────────────────────────────
 def insert_score(conn, rows: list[dict], station_map: dict[str, int]):
+    """CSV의 난이도 점수 + 시간대별 혼잡도 컬럼을 parking_score 테이블 형식으로 변환해
+    적재한다. 24시간 단위 혼잡도(평일/주말)는 SEGMENTS 구간별로 묶어 가장 혼잡한 값
+    하나(peak())만 대표값으로 저장한다. station_map으로 최근접역 id도 함께 채운다."""
     print("\n【3】 parking_score 적재")
 
     records = []
@@ -346,6 +357,9 @@ def insert_score(conn, rows: list[dict], station_map: dict[str, int]):
 # Main
 # ─────────────────────────────────────────────
 def main():
+    """전처리된 CSV(parking_scored.csv, 없으면 parking_raw.csv)를 찾아 읽고
+    EV 충전 매핑을 로드한 뒤, subway_station → parking → parking_score
+    순서로 DB에 적재한다."""
     print("=" * 55)
     print("  🅿️  주차장 데이터 → MySQL 적재")
     print("=" * 55)

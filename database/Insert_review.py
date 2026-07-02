@@ -39,6 +39,8 @@ BATCH         = 500
 # DB 연결
 # ---------------------------------------------------------
 def get_connection():
+    """.env 값으로 MySQL 커넥션을 만든다. (insert_api.py의 get_connection()과 동일한
+    방식, 이 파일 안에서 독립적으로 다시 정의되어 있음)"""
     return pymysql.connect(
         host     = os.getenv("DB_HOST", "localhost"),
         port     = int(os.getenv("DB_PORT", 3306)),
@@ -156,6 +158,8 @@ def insert_review(conn, csv_path: Path):
 # Main
 # ---------------------------------------------------------
 def main():
+    """parking_review_crawled.csv(review_preprocess.py의 결과물)가 있는지 확인하고,
+    있으면 insert_review()로 parking_review 테이블에 적재한다."""
     print("=" * 55)
     print("  ⭐ 리뷰 데이터 → MySQL 적재")
     print("=" * 55)

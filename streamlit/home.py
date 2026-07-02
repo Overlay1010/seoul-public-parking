@@ -124,6 +124,10 @@ AGGRID_CUSTOM_CSS = {
 # =========================
 @st.cache_data
 def load_data() -> pd.DataFrame:
+    """DB에서 parking + parking_score 조인 데이터를 읽어와 화면 표시용으로 다듬는다.
+    (컬럼명 latitude/longitude -> lat/lng으로 통일, 좌표 없는 행 제거,
+    주소 첫 단어로 자치구(district) 컬럼 추가) @st.cache_data로 캐싱되어
+    세션 내에서 반복 호출해도 DB를 다시 조회하지 않는다."""
     df = get_parking_with_score()
     df = df.rename(columns={"latitude": "lat", "longitude": "lng"})
     df = df.dropna(subset=["lat", "lng"])
@@ -170,6 +174,7 @@ def search_parking(data: pd.DataFrame, query: str) -> pd.DataFrame:
 
 
 def render_stars(rating):
+    """평점(숫자)을 반올림해 채워진 별(⭐)과 빈 별(☆) 5개짜리 문자열로 바꾼다."""
     rating = int(round(rating))
     return "⭐" * rating + "☆" * (5 - rating)
 

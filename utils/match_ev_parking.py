@@ -1,3 +1,25 @@
+"""
+match_ev_parking.py
+
+[역할]
+- 주차장 데이터(parking_raw.csv)와 전기차 충전소 원본 데이터(ev_charge_yn*.csv)를
+  이름/주소 유사도 + 좌표 거리 기반 점수로 매칭해 parking_ev_matches.csv를 만든다.
+  (api/ev_api.py, preprocessing/ev_charge_match.py와는 별도의, 좀 더 느슨한 기준으로
+  매칭 후보를 찾아보는 유틸리티. 다른 EV 관련 파이프라인은 건드리지 않는다.)
+
+[매칭 점수 구성 요약] (find_best_match 참고)
+- 주소 유사도(45%) + 주소 키워드 겹침(22%) + 이름 유사도(20%) + 이름 키워드 겹침(8%)
+- 같은 구(district)면 +0.05, 이름이 서로 부분 문자열이면 +0.12
+- 좌표가 둘 다 있으면 거리에 따라 +0.03~+0.10 가산
+- 최종 점수가 임계값(0.50 내외) 이상이면 매칭으로 인정
+
+[출력]
+- data/processed/parking_ev_matches.csv
+
+[실행]
+python utils/match_ev_parking.py
+"""
+
 import csv
 import re
 from difflib import SequenceMatcher
@@ -37,18 +59,22 @@ COMMON_TOKENS = {
 
 
 def normalize(text: str) -> str:
+    """공백/괄호/특수문자를 제거하고 소문자로 통일해 비교하기 쉬운 문자열로 만든다."""
     if not text:
         return ""
     return PUNCT_RE.sub("", SPACE_RE.sub("", text)).lower()
 
 
 def tokenize(text: str):
+    """문자열을 공백/기호 기준으로 쪼갠 뒤, '주차장'/'센터' 같은 흔한 단어(COMMON_TOKENS)는
+    제외하고 의미 있는 단어 토큰만 리스트로 반환한다."""
     if not text:
         return []
     return [token for token in TOKEN_RE.split(text) if token and token not in COMMON_TOKENS]
 
 
 def district(text: str) -> str:
+    """주소 문자열에서 '~구' 형태(예: 강서구)를 정규식으로 찾아 반환한다. 없으면 빈 문자열."""
     if not text:
         return ""
     match = DISTRICT_RE.search(text)
@@ -56,6 +82,7 @@ def district(text: str) -> str:
 
 
 def similarity(a: str, b: str) -> float:
+    """두 문자열을 normalize()한 뒤 SequenceMatcher로 유사도(0~1)를 계산한다."""
     na = normalize(a)
     nb = normalize(b)
     if not na or not nb:
@@ -64,6 +91,7 @@ def similarity(a: str, b: str) -> float:
 
 
 def keyword_overlap(a: str, b: str) -> float:
+    """두 문자열을 tokenize()한 뒤, 겹치는 단어 비율(자카드 유사도 방식)을 계산한다."""
     ta = set(tokenize(a))
     tb = set(tokenize(b))
     if not ta or not tb:
@@ -72,11 +100,13 @@ def keyword_overlap(a: str, b: str) -> float:
 
 
 def load_rows(path: Path):
+    """CSV 파일 하나를 읽어 딕셔너리 리스트(csv.DictReader 결과)로 반환한다."""
     with path.open(encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
 
 
 def load_ev_rows():
+    """EV_PATHS에 정의된 전기차 충전소 CSV 파일들을 존재하는 것만 모두 읽어 하나로 합친다."""
     rows = []
     for path in EV_PATHS:
         if path.exists():
@@ -85,6 +115,7 @@ def load_ev_rows():
 
 
 def dedupe_ev_rows(rows):
+    """충전소 이름+주소를 정규화한 값을 키로 삼아 중복 행을 제거한다."""
     seen = set()
     unique = []
     for row in rows:
@@ -99,6 +130,10 @@ def dedupe_ev_rows(rows):
 
 
 def find_best_match(parking_row, ev_rows):
+    """주차장 한 행(parking_row)에 대해 모든 충전소(ev_rows) 중 가장 점수가 높은
+    후보를 찾는다. 점수는 주소/이름 유사도, 키워드 겹침, 같은 구 여부, 이름 부분일치,
+    좌표 거리를 가중합해서 계산하며, 임계값을 넘는 최고 점수 후보만 매칭으로 인정한다.
+    반환값: (매칭된 충전소 행 또는 None, 점수, 매칭 근거 문자열)"""
     p_name = parking_row.get("pk_name", "")
     p_addr = parking_row.get("pk_address", "")
     p_lat = parking_row.get("latitude", "")
@@ -173,6 +208,9 @@ def find_best_match(parking_row, ev_rows):
 
 
 def find_matches():
+    """전체 흐름을 실행한다: 주차장/충전소 CSV를 읽고, 충전소는 중복 제거한 뒤
+    주차장 행마다 find_best_match()로 가장 유력한 충전소를 찾아 매칭 결과를 만들고,
+    parking_ev_matches.csv로 저장한다."""
     parking_rows = load_rows(PARKING_PATH)
     ev_rows = dedupe_ev_rows(load_ev_rows())
 

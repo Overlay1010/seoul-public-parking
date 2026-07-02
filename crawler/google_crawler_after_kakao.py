@@ -91,6 +91,8 @@ driver.execute_cdp_cmd("Page.addScriptToEvaluateOnNewDocument", {
 # 3. 핵심 보조 함수
 # ============================================================
 def handle_google_popups(driver):
+    """구글맵 접속 시 뜨는 '동의/확인/닫기' 류의 팝업을 찾아서 클릭하고,
+    혹시 못 찾으면 ESC 키로 강제로 닫는다."""
     try:
         popup_buttons = driver.find_elements(By.XPATH, "//span[contains(text(), '동의') or contains(text(), '확인') or contains(text(), '나중에') or contains(text(), '닫기')]")
         if popup_buttons:
@@ -103,17 +105,23 @@ def handle_google_popups(driver):
     except: pass
 
 def wait_page_ready(driver, timeout=10):
+    """document.readyState가 'complete'가 될 때까지(=페이지 로딩이 끝날 때까지) 대기한다."""
     try:
         WebDriverWait(driver, timeout).until(lambda d: d.execute_script("return document.readyState") == "complete")
     except: pass
 
 def recover_google_maps_home(driver):
+    """검색/클릭이 꼬였을 때 쓰는 복구용 함수. 구글맵 기본 페이지로 다시 이동해서
+    팝업까지 닫아 정상 상태로 되돌린다."""
     driver.get(GOOGLE_MAPS_URL)
     wait_page_ready(driver, timeout=10)
     time.sleep(2)
     handle_google_popups(driver)
 
 def find_visible_google_maps_search_box(driver, timeout=10):
+    """구글맵 검색창을 여러 후보 선택자로 찾아본다 (id, aria-label, placeholder, role 등).
+    화면에 실제로 보이고(is_displayed) 입력 가능한(is_enabled) 요소를 찾을 때까지
+    timeout 동안 0.3초 간격으로 재시도하고, 끝내 못 찾으면 TimeoutException을 던진다."""
     candidates = [
         (By.ID, "searchboxinput"),
         (By.CSS_SELECTOR, "input[aria-label*='Google 지도 검색']"),
@@ -133,6 +141,9 @@ def find_visible_google_maps_search_box(driver, timeout=10):
     raise TimeoutException("검색창을 찾지 못했습니다.")
 
 def search_google_maps_directly(driver, keyword, max_retries=3):
+    """검색창을 찾아 클릭 → 기존 내용 지우기(Ctrl+A, Backspace) → keyword 입력 → 엔터 순으로
+    구글맵에서 실제 검색을 수행한다. 실패하면 recover_google_maps_home()으로 복구 후
+    max_retries 횟수만큼 재시도하고, 그래도 안 되면 마지막 에러를 그대로 던진다."""
     last_error = None
     for attempt in range(1, max_retries + 1):
         try:
@@ -159,6 +170,9 @@ def search_google_maps_directly(driver, keyword, max_retries=3):
     raise last_error
 
 def extract_lat_lng_from_url(url):
+    """구글맵 상세페이지 URL에서 위도/경도를 뽑아낸다.
+    '!3d위도!4d경도' 형식(장소 상세)을 먼저 찾고, 없으면 '@위도,경도' 형식(지도 중심좌표)을 찾는다.
+    둘 다 없으면 None을 반환한다."""
     try:
         match = re.search(r'!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)', url)
         if match: return float(match.group(1)), float(match.group(2))
@@ -168,6 +182,8 @@ def extract_lat_lng_from_url(url):
     return None
 
 def haversine_distance_m(coord1, coord2):
+    """두 좌표(coord1, coord2 = (위도, 경도) 튜플) 사이의 실제 거리를 미터(m) 단위로 계산한다.
+    (지구를 구로 가정하는 Haversine 공식 사용) 둘 중 하나라도 없으면 None."""
     if not coord1 or not coord2: return None
     lat1, lon1 = coord1
     lat2, lon2 = coord2
@@ -178,6 +194,8 @@ def haversine_distance_m(coord1, coord2):
     return R * (2 * math.atan2(math.sqrt(a), math.sqrt(1 - a)))
 
 def get_road_address_from_row(row):
+    """데이터프레임 한 행(row)의 두 번째 컬럼(도로명주소로 가정)을 문자열로 꺼내온다.
+    값이 없거나 'nan'/'none'/빈 문자열이면 빈 문자열을 반환한다."""
     try:
         val = str(row.iloc[1]).strip()
         if val and val.lower() not in ['nan', 'none', '']: return val
@@ -185,6 +203,8 @@ def get_road_address_from_row(row):
     return ""
 
 def wait_place_detail_panel(driver, timeout=4):
+    """검색 결과가 '장소 상세 패널'(제목 h1.DUwDvf)로 바로 열렸는지 확인한다.
+    (검색 결과가 여러 개면 목록이 뜨고, 결과가 1개거나 정확히 일치하면 상세 패널로 바로 이동함)"""
     try:
         title = WebDriverWait(driver, timeout).until(EC.presence_of_element_located((By.CSS_SELECTOR, "h1.DUwDvf")))
         if title.is_displayed(): return True
@@ -192,6 +212,10 @@ def wait_place_detail_panel(driver, timeout=4):
     return False
 
 def click_review_tab_if_exists(driver, timeout=6):
+    """상세 패널이 뜬 상태에서 '리뷰' 탭 버튼을 찾아 클릭한다.
+    (여러 xpath 후보로 텍스트/aria-label이 정확히 '리뷰'인 버튼을 찾고, 화면에 보이면서
+    클릭 가능한 것만 클릭한다) timeout 동안 0.2초 간격으로 재시도하며,
+    클릭에 성공하면 True, 끝내 못 찾으면 False를 반환한다."""
     end_time = time.time() + timeout
     while time.time() < end_time:
         try:
@@ -238,6 +262,13 @@ print("=" * 80)
 
 processed_count = 0
 
+# [메인 루프] df의 각 행(주차장 1개)마다:
+#   1) 이미 카카오로 완료됐거나 처리 대상이 아니면 건너뛰기 (보호 구역)
+#   2) 도로명주소로 먼저 검색해 좌표를 구하고(주소 선검색), 이름으로 다시 검색
+#   3) 주소 좌표 vs 이름 검색 결과 좌표 사이 거리(300m 이내) + 이름 유사도(70% 이상)로
+#      같은 장소인지 검증하고, 폐업 여부까지 확인
+#   4) 검증을 통과하면 별점/리뷰수/URL을 df에 기록하고, 리뷰 탭 URL도 추가로 수집
+#   5) 실패/불일치 항목은 '조건 불일치 제외'로 표시해 다음 실행 때 재처리되지 않게 함
 for index, row in df.iterrows():
     # 현재 상태 및 데이터 소스 가져오기
     current_status = str(row.get('카카오맵_별점', '')).strip()

@@ -121,6 +121,8 @@ CREATE TABLE IF NOT EXISTS `parking_score` (
 
 
 def main():
+    """DB(parking_project)가 없으면 생성하고, TABLES 딕셔너리에 정의된
+    parking / subway_station / parking_score 테이블을 순서대로 생성한다."""
     print("=" * 55)
     print("  DB / 테이블 생성")
     print("=" * 55)

@@ -15,6 +15,8 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import mysql.connector
 
 def get_connection():
+    """MySQL 커넥션을 새로 만들어 반환한다. (database/*.py, streamlit/* 여러 곳에서
+    공통으로 사용하는 DB 접속 함수. 호출한 쪽에서 사용 후 close()를 책임진다.)"""
     return mysql.connector.connect(
         host="localhost",
         user="root",

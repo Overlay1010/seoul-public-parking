@@ -1,5 +1,5 @@
 """
-database/select_data_test.py
+database/select_data.py
 
 [역할]
 - DB에서 주차장 관련 데이터를 조회하는 함수 모음

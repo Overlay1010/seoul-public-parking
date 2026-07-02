@@ -89,6 +89,8 @@ AGGRID_CUSTOM_CSS = {
 # (congestion.py와 동일한 헬퍼 — 배경 투명 + 격자선/글자색을 앱 팔레트에 맞춤)
 # =========================================================================
 def _apply_dark_layout(fig: go.Figure, height: int = 320, show_legend: bool = False, margin: dict | None = None) -> go.Figure:
+    """Plotly Figure에 앱 다크 테마(투명 배경, 격자선/글자 색상, 호버 스타일)를
+    공통으로 적용한다. 이 파일의 다른 차트 함수들이 내부에서 공통으로 호출한다."""
     fig.update_layout(
         height=height,
         margin=margin or dict(l=8, r=8, t=32, b=8),
@@ -223,6 +225,8 @@ def _to_bool(series: pd.Series) -> pd.Series:
 
 @st.cache_data
 def load_score_data() -> pd.DataFrame:
+    """parking + parking_score 조인 데이터를 읽어와 자치구(district) 컬럼을 추가한다.
+    (구별 분포, 전기차충전소 보유율 등 통계 카드/차트에 사용)"""
     df = get_parking_with_score()
     df["district"] = df["pk_address"].str.split().str[0]
     return df
@@ -230,6 +234,8 @@ def load_score_data() -> pd.DataFrame:
 
 @st.cache_data
 def load_review_data() -> pd.DataFrame:
+    """parking + parking_score + 카카오리뷰 + 사용자리뷰 통합 데이터를 읽어와
+    자치구(district) 컬럼을 추가한다. (리뷰 분석 섹션에서 사용)"""
     df = get_parking_with_all_reviews()
     df["district"] = df["pk_address"].str.split().str[0]
     return df

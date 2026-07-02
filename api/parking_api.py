@@ -69,6 +69,9 @@ def _s(v) -> str:
 # 카카오 지오코딩
 # ─────────────────────────────────────────────
 def kakao_geocode(address: str) -> tuple:
+    """도로명/지번 주소 문자열을 카카오 로컬 API로 위도/경도로 변환한다.
+    (서울API 원본에 좌표가 비어있는 행을 보완할 때 사용)
+    주소가 없거나 API 키가 없거나 결과가 없으면 (None, None)을 반환한다."""
     if not address or not KAKAO_API_KEY:
         return None, None
     try:
@@ -93,6 +96,9 @@ def kakao_geocode(address: str) -> tuple:
 # API 페이징 수집
 # ─────────────────────────────────────────────
 def paged_fetch(service: str, api_key: str) -> list[dict]:
+    """서울시 공공데이터 API를 PAGE_SIZE(1000건)씩 끊어서 끝까지 반복 호출한다.
+    한 페이지 결과가 PAGE_SIZE보다 적게 오면 마지막 페이지로 보고 멈춘다.
+    모든 페이지의 row를 하나의 리스트로 합쳐서 반환한다."""
     all_rows, start = [], 1
     while True:
         end = start + PAGE_SIZE - 1
@@ -133,6 +139,10 @@ def _fix_time(val, fallback: str) -> str:
 # 일반키 기본정보 정규화
 # ─────────────────────────────────────────────
 def normalize_general(row: dict) -> dict:
+    """서울API 원본 응답 1건(row)을 우리 CSV 컬럼 형식(FIELDNAMES)에 맞게 변환한다.
+    - 좌표(LAT/LOT)가 비어있으면 kakao_geocode()로 주소를 좌표로 보완한다
+      (이때 coord_src가 "서울API" 또는 "카카오"로 기록되어 좌표 출처를 구분할 수 있음)
+    - 주말/공휴일 운영시간이 비어있으면 _fix_time()으로 평일 시간을 대신 채운다."""
     addr  = row.get("ADDR", "")
     jibun = row.get("ADDR_JIBUN", "")
     lat   = _f(row.get("LAT"))
@@ -181,6 +191,8 @@ def normalize_general(row: dict) -> dict:
 # 주소 기반 중복 제거
 # ─────────────────────────────────────────────
 def dedup(records: list[dict]) -> list[dict]:
+    """pk_address(주소)를 기준으로 중복 행을 제거한다. 같은 주소가 이미 나왔으면
+    이후 등장하는 행은 건너뛰고, 주소가 비어있는 행은 무조건 남긴다."""
     seen, out = set(), []
     for r in records:
         key = r.get("pk_address", "").strip().lower()
@@ -196,6 +208,10 @@ def dedup(records: list[dict]) -> list[dict]:
 # Main
 # ─────────────────────────────────────────────
 def main():
+    """전체 수집 흐름을 실행한다.
+    1) 서울시 GetParkInfo API를 페이징으로 전량 수집
+    2) 각 행을 정규화(좌표 보완 포함)하고 주소 기준 중복 제거
+    3) data/raw/parking_raw.csv로 저장(항상 같은 파일명으로 덮어써서 중복 파일 방지)"""
     print("=" * 55)
     print("  🅿️  공영주차장 API 수집")
     print("=" * 55 + "\n")

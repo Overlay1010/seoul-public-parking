@@ -49,6 +49,8 @@ st.markdown(
 
 @st.cache_data
 def load_data() -> pd.DataFrame:
+    """parking + parking_score 조인 데이터를 읽어와 자치구(district) 컬럼을 추가한다.
+    (등급별 현황, Top 10 표 등 이 페이지의 모든 통계/차트가 이 데이터를 사용)"""
     df = get_parking_with_score()
     df["district"] = df["pk_address"].str.split().str[0]
     return df

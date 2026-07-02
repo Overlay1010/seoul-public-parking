@@ -68,6 +68,8 @@ def haversine_km(lat1, lng1, lat2, lng2) -> float:
 # =========================
 @st.cache_data
 def load_data() -> pd.DataFrame:
+    """DB에서 parking + parking_score 조인 데이터를 읽어와 좌표 없는 행을 제거하고
+    주소 첫 단어로 자치구(district) 컬럼을 추가한다. @st.cache_data로 캐싱됨."""
     df = get_parking_with_score()
     df = df.dropna(subset=["latitude", "longitude"])
     df["district"] = df["pk_address"].str.split().str[0]

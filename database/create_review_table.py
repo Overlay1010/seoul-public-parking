@@ -42,6 +42,8 @@ CREATE TABLE IF NOT EXISTS `parking_review` (
 
 
 def main():
+    """DB에 접속해 CREATE_PARKING_REVIEW DDL을 실행, parking_review 테이블을 생성한다.
+    이미 있으면(IF NOT EXISTS) 아무 일도 하지 않는다."""
     print("=" * 55)
     print("  ⭐ parking_review 테이블 생성")
     print("=" * 55)

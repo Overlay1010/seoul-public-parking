@@ -12,6 +12,8 @@ from database.connection import get_connection
 
 
 def create_user_review_table():
+    """user_review 테이블이 없으면 새로 만든다(CREATE TABLE IF NOT EXISTS).
+    parking.pk_code를 FK로 참조하며, 최초 1회 실행용 스크립트다."""
     conn = get_connection()
     try:
         cursor = conn.cursor()

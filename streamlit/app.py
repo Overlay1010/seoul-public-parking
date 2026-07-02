@@ -1,5 +1,13 @@
 """
 app.py - 페이지 라우터
+
+[역할]
+- Streamlit 멀티페이지 앱의 진입점(entry point).
+- st.navigation()으로 홈/지도/분석/혼잡도 4개 페이지를 등록하고,
+  모든 페이지에 공통으로 적용되는 테마 스타일/사이드바를 여기서 한 번만 렌더링한다.
+
+[실행]
+streamlit run streamlit/app.py
 """
 import sys, os
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
@@ -15,6 +23,7 @@ st.set_page_config(
 
 from utils import apply_common_style, render_car_restriction_sidebar
 
+# 사이드바에 표시될 4개 페이지를 등록 (기본 진입 페이지는 home.py)
 pg = st.navigation([
     st.Page("home.py",             title="홈",    icon="🏠", default=True),
     st.Page("pages/지도.py",       title="지도",  icon="🗺️"),
