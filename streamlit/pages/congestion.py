@@ -5,19 +5,17 @@ congestion.py
 - 주차장 혼잡도 분석 페이지
 
 [기능]
-1. 혼잡도 점수 시각화 (평일/주말 시간대별 히트맵)
-2. 난이도 등급(A~D) 분포 및 등급별 요금/면수 비교
-3. 인기(혼잡한) 주차장 / 여유로운 주차장 분석
+1. 난이도 등급(A~D) 분포 및 등급별 요금/면수 비교
+2. 인기(혼잡한) 주차장 / 여유로운 주차장 분석
 """
 import sys, os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import streamlit as st
 import pandas as pd
-import seaborn as sns
 
 from database.select_data_test import get_parking_with_score
-from utils import apply_common_style, dark_figure
+from utils import apply_common_style
 
 st.set_page_config(page_title="혼잡도", page_icon="🚦", layout="wide")
 apply_common_style()
@@ -39,7 +37,7 @@ st.markdown(
     """
     <div class="map-header">
         <h1>🚦 주차장 혼잡도 분석</h1>
-        <p>시간대별 혼잡도, 난이도 등급, 혼잡한/여유로운 주차장을 한눈에 확인하세요.</p>
+        <p>난이도 등급, 혼잡한/여유로운 주차장을 한눈에 확인하세요.</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -95,47 +93,6 @@ st.divider()
 # =========================================================================
 st.subheader("🚦 난이도 등급 분포")
 st.bar_chart(grade_counts.reindex(["A", "B", "C", "D"]).fillna(0))
-
-st.divider()
-
-# =========================================================================
-# 🕒 시간대별 평균 혼잡도 (평일 vs 주말 히트맵)
-# =========================================================================
-st.subheader("🕒 시간대별 평균 혼잡도")
-
-TIME_SLOTS = ["dawn", "morning", "forenoon", "afternoon", "evening", "night"]
-TIME_LABELS = ["새벽", "아침", "오전", "오후", "저녁", "밤"]
-
-wd_cols = [f"wd_{t}" for t in TIME_SLOTS]
-we_cols = [f"we_{t}" for t in TIME_SLOTS]
-
-if all(c in df.columns for c in wd_cols + we_cols):
-    heat_data = pd.DataFrame(
-        {
-            "평일": [df[c].mean() for c in wd_cols],
-            "주말": [df[c].mean() for c in we_cols],
-        },
-        index=TIME_LABELS,
-    ).T
-
-    fig, ax = dark_figure((9, 3))
-    sns.heatmap(
-        heat_data,
-        annot=True,
-        fmt=".1f",
-        cmap="YlOrRd",
-        ax=ax,
-        cbar_kws={"label": "평균 혼잡도"},
-        linewidths=0.6,
-        linecolor="#0f172a",
-    )
-    ax.tick_params(colors="#e5e7eb")
-    ax.set_xlabel("")
-    ax.set_ylabel("")
-    st.pyplot(fig)
-    st.caption("색이 진할수록 해당 시간대의 평균 혼잡도가 높다는 뜻이에요.")
-else:
-    st.info("시간대별 혼잡도 데이터가 없습니다.")
 
 st.divider()
 
