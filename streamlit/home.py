@@ -238,6 +238,13 @@ if st.session_state.search_query is None:
 
     col1, col2, col3 = st.columns([1, 3, 1])
     with col2:
+        # 검색창 오른쪽 위에 작게 '내 위치' 버튼 배치
+        loc_spacer, loc_btn_col = st.columns([5, 1.4])
+        with loc_btn_col:
+            if st.button("📍 내 위치", key="btn_locate_hero"):
+                st.session_state.want_geo = True
+                st.rerun()
+
         with st.form("hero_search", clear_on_submit=False):
             query = st.text_input(
                 "검색",
@@ -250,11 +257,6 @@ if st.session_state.search_query is None:
             '<div class="hero-hint">검색어를 비워두고 검색하면 전체 주차장을 볼 수 있어요</div>',
             unsafe_allow_html=True,
         )
-
-        st.write("")
-        if st.button("📍 내 위치에서 가까운 주차장 보기", use_container_width=True, key="btn_locate_hero"):
-            st.session_state.want_geo = True
-            st.rerun()
 
         if st.session_state.want_geo:
             loc = get_geolocation()

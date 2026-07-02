@@ -15,10 +15,18 @@ import datetime
 import matplotlib.pyplot as plt
 import matplotlib.font_manager as fm
 
-DARK_BG = "#0f172a"
-DARK_CARD = "#1e293b"
-DARK_GRID = "#334155"
+# =========================================================================
+# 🎨 컬러 팔레트
+# (기존 슬레이트/블루 톤을 유지하되, 배경을 한 톤 더 깊게 + 포인트 컬러를
+#  인디고~하늘색 그라데이션으로 바꿔서 화면 전체에 좀 더 세련된 느낌을 줬다)
+# =========================================================================
+DARK_BG = "#0a0e1a"
+DARK_CARD = "#141b2d"
+DARK_GRID = "#243044"
 DARK_TEXT = "#e5e7eb"
+ACCENT = "#6366f1"       # 인디고 (기존 #3b82f6 블루보다 살짝 더 화사함)
+ACCENT_SOFT = "#818cf8"
+ACCENT_GRADIENT = "linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%)"
 
 
 def _set_korean_font():
@@ -67,11 +75,36 @@ def apply_common_style():
     st.markdown(
         """
         <style>
+        /* ---- 폰트: Pretendard (한글 가독성이 좋은 모던 폰트) ---- */
+        @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css");
+
+        html, body, [class*="css"], .stApp, [data-testid="stAppViewContainer"] {
+            font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
+                         'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif !important;
+        }
+
         #MainMenu, footer { visibility: hidden; }
+
+        .stApp {
+            background: radial-gradient(circle at 15% 0%, rgba(99,102,241,0.08) 0%, transparent 40%),
+                        radial-gradient(circle at 85% 100%, rgba(14,165,233,0.06) 0%, transparent 45%),
+                        #0a0e1a;
+        }
+
+        /* ---- 스크롤바 ---- */
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #0a0e1a; }
+        ::-webkit-scrollbar-thumb {
+            background: #243044;
+            border-radius: 10px;
+            border: 2px solid #0a0e1a;
+        }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
 
         /* ---- 사이드바 ---- */
         section[data-testid="stSidebar"] {
-            background-color: #0f172a;
+            background: linear-gradient(180deg, #0a0e1a 0%, #0d1220 100%);
+            border-right: 1px solid #1e293b;
         }
         section[data-testid="stSidebar"] * {
             color: #e5e7eb;
@@ -79,36 +112,59 @@ def apply_common_style():
 
         /* ---- 공통 헤더 박스 ---- */
         .map-header {
-            padding: 1.2rem 1.6rem;
-            border-radius: 14px;
-            background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
-            color: white;
+            padding: 1.3rem 1.7rem;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #151b30 0%, #0d1120 100%);
+            border: 1px solid #262f47;
+            border-left: 4px solid #6366f1;
+            color: #f1f5f9;
             margin-bottom: 1rem;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+            position: relative;
+            overflow: hidden;
         }
-        .map-header h1 { margin: 0; font-size: 1.6rem; }
-        .map-header p  { margin: 0.3rem 0 0 0; opacity: 0.85; font-size: 0.92rem; }
+        .map-header::after {
+            content: "";
+            position: absolute;
+            top: -50%; right: -8%;
+            width: 200px; height: 200px;
+            background: radial-gradient(circle, rgba(99,102,241,0.10) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .map-header h1 { margin: 0; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.01em; color: #f1f5f9; }
+        .map-header p  { margin: 0.35rem 0 0 0; color: #94a3b8; font-size: 0.92rem; }
 
         /* ---- 통계 카드 ---- */
         .stat-card {
-            background: #1e293b;
-            border: 1px solid #334155;
-            border-radius: 14px;
-            padding: 1.1rem 1.3rem;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+            background: linear-gradient(180deg, #151d31 0%, #121828 100%);
+            border: 1px solid #243044;
+            border-radius: 16px;
+            padding: 1.15rem 1.35rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.28);
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
         }
-        .stat-card .label { font-size: 0.85rem; color: #94a3b8; margin-bottom: 4px; }
-        .stat-card .value { font-size: 1.7rem; font-weight: 700; color: #f1f5f9; }
-        .stat-card .sub   { font-size: 0.78rem; color: #64748b; margin-top: 2px; }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: #6366f1;
+            box-shadow: 0 8px 20px rgba(99,102,241,0.18);
+        }
+        .stat-card .label { font-size: 0.85rem; color: #94a3b8; margin-bottom: 4px; font-weight: 500; }
+        .stat-card .value {
+            font-size: 1.75rem; font-weight: 800; color: #f1f5f9; letter-spacing: -0.01em;
+        }
+        .stat-card .sub   { font-size: 0.78rem; color: #64748b; margin-top: 3px; }
 
         /* ---- 등급 뱃지 ---- */
         .legend-chip {
             display: inline-block;
-            padding: 3px 10px;
+            padding: 4px 12px;
             border-radius: 999px;
             font-size: 0.8rem;
-            font-weight: 600;
+            font-weight: 700;
             color: white;
             margin-right: 6px;
+            margin-bottom: 4px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
         }
 
         /* ---- 표 헤더를 박스(칩) 모양으로 ---- */
@@ -119,8 +175,8 @@ def apply_common_style():
             min-height: 2.6rem;
             width: 100%;
             border-radius: 10px;
-            border: 1px solid #334155;
-            background: #1e293b;
+            border: 1px solid #243044;
+            background: #141b2d;
             color: #f1f5f9 !important;
             font-weight: 700 !important;
             font-size: 0.85rem !important;
@@ -134,19 +190,38 @@ def apply_common_style():
         .stButton button {
             height: 2.7rem;
             width: 100%;
-            border-radius: 10px;
-            border: 1px solid #334155;
-            background: #1e293b;
+            border-radius: 12px;
+            border: 1px solid #243044;
+            background: #141b2d;
             color: #f1f5f9 !important;
-            font-weight: 500 !important;
+            font-weight: 600 !important;
             font-size: 0.9rem !important;
             padding: 0 1rem;
             box-sizing: border-box;
             line-height: 1 !important;
+            transition: all 0.16s ease;
         }
         .stButton button:hover {
-            border-color: #3b82f6;
-            color: #3b82f6 !important;
+            border-color: #6366f1;
+            color: #a5b4fc !important;
+            background: #1a1f36;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(99,102,241,0.22);
+        }
+        .stButton button:active { transform: translateY(0); }
+
+        /* 기본(primary) 버튼은 그라데이션으로 한 번 더 강조 */
+        .stButton button[kind="primary"],
+        .stButton button[data-testid="baseButton-primary"] {
+            background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
+            border: none;
+            color: white !important;
+        }
+        .stButton button[kind="primary"]:hover,
+        .stButton button[data-testid="baseButton-primary"]:hover {
+            filter: brightness(1.08);
+            color: white !important;
+            box-shadow: 0 6px 18px rgba(79,70,229,0.35);
         }
 
         /* ---- page_link를 버튼과 동일한 모양으로 ---- */
@@ -156,13 +231,18 @@ def apply_common_style():
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 10px;
-            border: 1px solid #334155;
-            background: #1e293b;
+            border-radius: 12px;
+            border: 1px solid #243044;
+            background: #141b2d;
             box-sizing: border-box;
             padding: 0;
+            transition: all 0.16s ease;
         }
-        div[data-testid="stPageLink"]:hover { border-color: #3b82f6; }
+        div[data-testid="stPageLink"]:hover {
+            border-color: #6366f1;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(99,102,241,0.22);
+        }
         div[data-testid="stPageLink"] a {
             width: 100%;
             height: 100%;
@@ -170,7 +250,7 @@ def apply_common_style():
             align-items: center;
             justify-content: center;
             text-decoration: none !important;
-            font-weight: 500 !important;
+            font-weight: 600 !important;
             font-size: 0.9rem !important;
             line-height: 1 !important;
             color: #f1f5f9 !important;
@@ -179,13 +259,13 @@ def apply_common_style():
         div[data-testid="stPageLink"] a span,
         div[data-testid="stPageLink"] a p {
             font-size: 0.9rem !important;
-            font-weight: 500 !important;
+            font-weight: 600 !important;
             line-height: 1 !important;
             margin: 0 !important;
             padding: 0 !important;
         }
         div[data-testid="stPageLink"]:hover a,
-        div[data-testid="stPageLink"]:hover a * { color: #3b82f6 !important; }
+        div[data-testid="stPageLink"]:hover a * { color: #a5b4fc !important; }
         div[data-testid="stPageLink"] svg { display: none; }
 
         /* ---- 첫 화면 검색창 ---- */
@@ -197,9 +277,13 @@ def apply_common_style():
             min-height: 58vh;
         }
         .hero-title {
-            font-size: 1.9rem;
-            font-weight: 700;
-            color: #f1f5f9;
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 0%, #c7d2fe 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
             margin-bottom: 0.3rem;
             text-align: center;
         }
@@ -210,11 +294,15 @@ def apply_common_style():
             text-align: center;
         }
         div[data-testid="stForm"] {
-            border: 1px solid #334155;
-            border-radius: 18px;
+            border: 1px solid #243044;
+            border-radius: 20px;
             padding: 0.5rem 0.6rem;
-            background: #1e293b;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            background: linear-gradient(180deg, #151d31 0%, #121828 100%);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+            transition: border-color 0.2s ease;
+        }
+        div[data-testid="stForm"]:focus-within {
+            border-color: #6366f1;
         }
         div[data-testid="stForm"] input {
             border: none !important;
@@ -236,9 +324,9 @@ def apply_common_style():
 
         /* ---- 사이드바: 내 차 확인하기 ---- */
         .car-check-box {
-            background: #1e293b;
-            border: 1px solid #334155;
-            border-radius: 14px;
+            background: linear-gradient(180deg, #151d31 0%, #121828 100%);
+            border: 1px solid #243044;
+            border-radius: 16px;
             padding: 1rem 1.1rem;
             margin-bottom: 0.9rem;
         }
@@ -256,36 +344,37 @@ def apply_common_style():
         }
         .car-result-ok, .car-result-bad {
             margin-top: 0.7rem;
-            padding: 0.55rem 0.7rem;
-            border-radius: 10px;
+            padding: 0.6rem 0.75rem;
+            border-radius: 12px;
             font-size: 0.82rem;
-            font-weight: 600;
+            font-weight: 700;
         }
         .car-result-ok {
-            background: rgba(34,197,94,0.15);
+            background: rgba(34,197,94,0.14);
             border: 1px solid rgba(34,197,94,0.4);
             color: #4ade80 !important;
         }
         .car-result-bad {
-            background: rgba(239,68,68,0.15);
-            border: 1px solid rgba(239,68,68,0.4);
-            color: #f87171 !important;
+            background: rgba(244,63,94,0.14);
+            border: 1px solid rgba(244,63,94,0.4);
+            color: #fb7185 !important;
         }
         .week-row { display: flex; gap: 4px; margin-top: 0.6rem; }
         .day-chip {
             flex: 1;
             text-align: center;
-            border-radius: 10px;
+            border-radius: 12px;
             padding: 0.4rem 0.1rem;
-            background: #0f172a;
-            border: 1px solid #334155;
+            background: #0d1220;
+            border: 1px solid #243044;
+            transition: border-color 0.15s ease;
         }
-        .day-chip.today { border-color: #3b82f6; background: #1e2a4a; }
+        .day-chip.today { border-color: #6366f1; background: linear-gradient(180deg, #1e2348 0%, #171b36 100%); }
         .day-chip .dow { font-size: 0.7rem; color: #94a3b8 !important; }
         .day-chip .dom { font-size: 0.9rem; font-weight: 700; color: #f1f5f9 !important; margin: 1px 0; }
         .day-chip .stat { font-size: 0.66rem; font-weight: 700; }
         .day-chip .stat.ok { color: #4ade80 !important; }
-        .day-chip .stat.no { color: #f87171 !important; }
+        .day-chip .stat.no { color: #fb7185 !important; }
 
         /* ---- 제외 대상 차량 ---- */
         .exempt-title {
@@ -296,15 +385,17 @@ def apply_common_style():
         }
         .exempt-chip {
             display: inline-block;
-            padding: 4px 10px;
+            padding: 4px 11px;
             border-radius: 999px;
-            background: #0f172a;
-            border: 1px solid #334155;
-            color: #93c5fd !important;
+            background: #0d1220;
+            border: 1px solid #243044;
+            color: #a5b4fc !important;
             font-size: 0.76rem;
             font-weight: 600;
             margin: 0 4px 6px 0;
+            transition: border-color 0.15s ease;
         }
+        .exempt-chip:hover { border-color: #6366f1; }
         .exempt-note {
             font-size: 0.74rem;
             color: #94a3b8 !important;

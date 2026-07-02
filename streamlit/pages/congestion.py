@@ -39,7 +39,7 @@ GRADE_LABEL = {
 st.markdown(
     """
     <div class="map-header">
-        <h1>🚦 주차장 혼잡도 분석</h1>
+        <h1>🚦 서울시 주차장 혼잡도 분석</h1>
         <p>난이도 등급, 혼잡한/여유로운 주차장을 한눈에 확인하세요.</p>
     </div>
     """,

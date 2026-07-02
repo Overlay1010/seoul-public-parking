@@ -198,7 +198,7 @@ def district_combo_chart(count_series: pd.Series, space_series: pd.Series, heigh
 st.markdown(
     """
     <div class="map-header">
-        <h1>📊 주차장 데이터 분석</h1>
+        <h1>📊 서울시 주차장 데이터 분석</h1>
         <p>지역별 분포 · 리뷰 데이터를 기준으로 서울시 공영주차장을 분석합니다.</p>
     </div>
     """,

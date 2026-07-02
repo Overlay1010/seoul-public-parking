@@ -114,28 +114,8 @@ user_lng = st.session_state.get("user_lng")
 # =========================
 st.markdown(
     """
-    <style>
-    .map-header {
-        padding: 1.2rem 1.6rem;
-        border-radius: 14px;
-        background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
-        color: white;
-        margin-bottom: 1rem;
-    }
-    .map-header h1 { margin: 0; font-size: 1.6rem; }
-    .map-header p { margin: 0.3rem 0 0 0; opacity: 0.85; font-size: 0.92rem; }
-    .legend-chip {
-        display: inline-block;
-        padding: 3px 10px;
-        border-radius: 999px;
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: white;
-        margin-right: 6px;
-    }
-    </style>
     <div class="map-header">
-        <h1>🗺️ 주차장 위치 지도 (카카오맵)</h1>
+        <h1>🗺️ 서울시 주차장 지도 </h1>
         <p>난이도등급(주차 난이도) 기준으로 마커 색상이 표시됩니다. 마커를 클릭하면 상세 정보를 볼 수 있어요.</p>
     </div>
     """,
