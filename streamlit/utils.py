@@ -3,11 +3,12 @@ utils.py
 
 [역할]
 - 전 페이지 공통으로 사용하는 유틸 함수 모음
-- 공통 CSS 스타일 적용 함수(apply_common_style) 포함:
-  각 페이지 상단에서 apply_common_style() 한 줄만 호출하면 폰트/색상/버튼/카드 등
-  전체 테마가 일괄 적용된다.
-- 사이드바 상단 '내 차 확인하기'(차량 5부제 조회) 위젯도 이 파일에서 렌더링한다.
-- 사이드바 네비게이션(페이지 목록)은 app.py의 st.navigation()이 담당한다.
+- 공통 CSS 스타일 적용 함수 포함
+- 사이드바 네비게이션은 app.py의 st.navigation()이 담당
+"""
+"""
+모든 페이지에서 공통으로 적용할 CSS 스타일
+각 페이지 상단에서 apply_common_style() 한 줄로 호출하면 됨
 """
 import streamlit as st
 import datetime
@@ -71,12 +72,6 @@ def dark_figure(figsize=(6, 4)):
 
 
 def apply_common_style():
-    """전 페이지 공통 CSS를 <style> 태그로 한 번에 주입한다.
-    (폰트, 배경 그라데이션, 스크롤바, 사이드바, 헤더 박스, 통계 카드, 버튼,
-    page_link, 첫 화면 검색 히어로, 사이드바 내 차 확인 위젯 등)
-    각 페이지 스크립트 맨 위에서 한 번만 호출하면 된다.
-    참고: st_aggrid(AgGrid) 표는 별도 iframe이라 이 CSS가 적용되지 않으므로,
-    표 스타일은 각 페이지의 AGGRID_CUSTOM_CSS로 따로 지정한다."""
     st.markdown(
         """
         <style>
@@ -89,6 +84,8 @@ def apply_common_style():
         }
 
         #MainMenu, footer { visibility: hidden; }
+        header[data-testid="stHeader"] { display: none; }
+        .stAppDeployButton { display: none !important; }
 
         .stApp {
             background: radial-gradient(circle at 15% 0%, rgba(99,102,241,0.08) 0%, transparent 40%),
