@@ -205,7 +205,12 @@ def main():
         sys.exit(1)
 
     RAW_DIR.mkdir(parents=True, exist_ok=True)
-    output = RAW_DIR / f"parking_raw_{datetime.now().strftime('%Y%m%d_%H%M')}.csv"
+    # [중복 방지] 예전엔 실행할 때마다 parking_raw_20260701_1736.csv 처럼
+    # 타임스탬프 붙은 새 파일을 계속 만들어서 data/raw에 쌓였다.
+    # 뒤 단계(match_ev_parking.py, ev_preprocess.py, ev_charge_match.py,
+    # helpers.find_latest_raw() 등)는 전부 고정된 이름 parking_raw.csv만 찾기
+    # 때문에, 타임스탬프 없이 항상 같은 이름으로 덮어쓰도록 고정한다.
+    output = RAW_DIR / "parking_raw.csv"
 
     # ── 1단계: 기본정보 수집 ──
     print("【1】 일반키 → 기본정보 수집 (GetParkInfo)")

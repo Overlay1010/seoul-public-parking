@@ -18,7 +18,8 @@ api_preprocess.py
 - data/raw/subway_station.csv
 
 [출력]
-- data/processed/parking_scored_*.csv
+- data/processed/parking_scored.csv
+  (실행할 때마다 같은 파일명으로 덮어써서, 타임스탬프 붙은 중복 파일이 쌓이지 않음)
 
 [실행]
 python preprocessing/api_preprocess.py
@@ -30,7 +31,6 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import csv
 import math
-from datetime import datetime
 from pathlib import Path
 
 # 점수 계산 함수
@@ -288,10 +288,11 @@ def main():
         + weekend_fields
     )
     # 지정할 파일명 생성
-    output = (
-        PROCESSED_DIR
-        / f"parking_scored_{datetime.now().strftime('%Y%m%d_%H%M')}.csv"
-    )
+    # [중복 방지] 예전엔 실행할 때마다 타임스탬프가 붙은 새 파일
+    # (parking_scored_20260702_1358.csv 같은)을 계속 만들어서 파일이 쌓였다.
+    # insert_api.py는 어차피 고정된 이름(parking_scored.csv)만 읽기 때문에,
+    # 타임스탬프 없이 항상 같은 이름으로 덮어쓰도록 고정한다.
+    output = PROCESSED_DIR / "parking_scored.csv"
 
     no_coord = 0
 

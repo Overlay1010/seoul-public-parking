@@ -8,8 +8,8 @@ EN_CHARGE_YN 컬럼을 다시 붙여주는 스크립트
 
 ※ 프로젝트 폴더 안의 기존 파일(ev_api.py, ev_preprocess.py,
    match_ev_parking.py, parking_raw.csv, parking_raw_en_charge.csv 등)은
-   전혀 건드리지 않습니다. 이 파일 하나만 프로젝트 루트(config.py와 같은 위치)에
-   추가로 두고 실행하면 됩니다.
+   전혀 건드리지 않습니다. preprocessing/ 폴더 안의 다른 전처리 스크립트들
+   (ev_preprocess.py, ev_preprocess_matched.py 등)과 같은 위치에 둡니다.
 
 왜 필요한가
 - 지금 있는 preprocessing/ev_preprocess.py 는 두 CSV의 "행 순서가 같다"고
@@ -32,6 +32,10 @@ EN_CHARGE_YN 컬럼을 다시 붙여주는 스크립트
 - 주소 : 공백/괄호/특수문자 제거 + "서울특별시" 등 공통 접두어 제거 후 "완전일치"
 - 좌표 : Haversine 거리 50m 이내면 "일치"로 판단
 - 결합 : 주소 일치 OR 좌표 일치 → 매칭 성공 (하나만 맞아도 인정, 재현율 우선)
+
+실행 위치 안내 (preprocessing/ev_charge_match.py 이후 순서)
+1) preprocessing/ev_charge_match.py 실행 → data/raw/parking_raw_en_charge_matched.csv 생성
+2) preprocessing/ev_preprocess_matched.py 실행 → data/processed/parking_processed_matched.csv 생성
 """
 
 import os
@@ -42,9 +46,11 @@ import pandas as pd
 
 # ─────────────────────────────────────────────
 # 경로 설정
-# 이 파일을 프로젝트 루트(config.py, README.md와 같은 위치)에 두고 실행한다고 가정합니다.
+# 이 파일은 preprocessing/ 폴더 안에 있으므로, 프로젝트 루트는
+# 한 단계 위(dirname을 두 번)로 올라가야 한다.
+# (preprocessing/ev_preprocess.py, ev_preprocess_matched.py와 동일한 방식)
 # ─────────────────────────────────────────────
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # ③ 비교 대상이 되는 최신 주차장 원본
 PARKING_RAW_PATH = os.path.join(BASE_DIR, "data", "raw", "parking_raw.csv")
