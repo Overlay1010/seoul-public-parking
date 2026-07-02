@@ -183,7 +183,9 @@ def render_review_section(pk_code, pk_name):
         with col1:
             user_name = st.text_input("닉네임", max_chars=20, placeholder="예: 홍길동")
         with col2:
-            rating = st.slider("별점", min_value=1, max_value=5, value=5)
+            st.markdown("별점")
+            rating_idx = st.feedback("stars", key=f"rating_feedback_{pk_code}")
+            rating = (rating_idx + 1) if rating_idx is not None else None
 
         comment = st.text_area("리뷰 내용", placeholder="주차 편의성, 요금, 접근성 등 자유롭게 남겨주세요.")
 
@@ -192,6 +194,8 @@ def render_review_section(pk_code, pk_name):
         if submitted:
             if not user_name.strip():
                 st.warning("닉네임을 입력해주세요.")
+            elif rating is None:
+                st.warning("별을 클릭해서 별점을 선택해주세요.")
             elif not comment.strip():
                 st.warning("리뷰 내용을 입력해주세요.")
             else:
