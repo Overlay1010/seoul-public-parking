@@ -170,16 +170,13 @@ if {"카카오별점", "카카오리뷰수"}.issubset(review_df.columns):
             st.session_state.selected_kakao_pk_code = None
 
         TOP10_COL_WIDTHS = [1, 3, 2, 1, 1]
-        header_cols = st.columns(TOP10_COL_WIDTHS)
-        for hc, h in zip(header_cols, ["", "주차장명", "구", "평점", "리뷰수"]):
-            hc.markdown(f"**{h}**")
-        st.markdown("<hr style='margin: 4px 0;'>", unsafe_allow_html=True)
+        TOP10_HEADERS = ["", "주차장명", "구", "평점", "리뷰수"]
 
-        for idx, row in top10.iterrows():
+        def render_top10_row(row, key_suffix):
             row_cols = st.columns(TOP10_COL_WIDTHS)
             is_selected = st.session_state.selected_kakao_pk_code == row["pk_code"]
             btn_label = "✅" if is_selected else "선택"
-            if row_cols[0].button(btn_label, key=f"kakao_top10_select_{row['pk_code']}_{idx}", use_container_width=True):
+            if row_cols[0].button(btn_label, key=f"kakao_top10_select_{row['pk_code']}_{key_suffix}", use_container_width=True):
                 st.session_state.selected_kakao_pk_code = None if is_selected else row["pk_code"]
                 st.rerun()
 
@@ -189,7 +186,33 @@ if {"카카오별점", "카카오리뷰수"}.issubset(review_df.columns):
             리뷰수_val = row.get("카카오리뷰수")
             row_cols[4].write(int(리뷰수_val) if pd.notna(리뷰수_val) else "-")
 
-        # ── 선택된 주차장의 카카오 리뷰 URL + 평점 표시 ──
+        if st.session_state.selected_kakao_pk_code:
+            # ---- 선택된 주차장 1건만 표시 (home.py 주차장 정보 표와 동일한 방식) ----
+            st.caption("선택된 주차장입니다. 다시 누르면 선택이 해제돼요.")
+
+            sel_match = top10[top10["pk_code"] == st.session_state.selected_kakao_pk_code]
+            if sel_match.empty:
+                st.warning("선택한 주차장 정보를 찾을 수 없습니다. 선택이 초기화됩니다.")
+                st.session_state.selected_kakao_pk_code = None
+                st.rerun()
+            else:
+                header_cols = st.columns(TOP10_COL_WIDTHS)
+                for hc, h in zip(header_cols, TOP10_HEADERS):
+                    hc.markdown(f"**{h}**")
+                st.markdown("<hr style='margin: 4px 0;'>", unsafe_allow_html=True)
+
+                render_top10_row(sel_match.iloc[0], key_suffix="selected")
+        else:
+            # ---- 전체 Top10 목록 ----
+            header_cols = st.columns(TOP10_COL_WIDTHS)
+            for hc, h in zip(header_cols, TOP10_HEADERS):
+                hc.markdown(f"**{h}**")
+            st.markdown("<hr style='margin: 4px 0;'>", unsafe_allow_html=True)
+
+            for idx, row in top10.iterrows():
+                render_top10_row(row, key_suffix=idx)
+
+        # ── 선택된 주차장의 카카오 리뷰 URL + 평점 표시 (기존 그대로 유지) ──
         if st.session_state.selected_kakao_pk_code:
             sel_match = top10[top10["pk_code"] == st.session_state.selected_kakao_pk_code]
             if sel_match.empty:
@@ -218,6 +241,22 @@ if {"카카오별점", "카카오리뷰수"}.issubset(review_df.columns):
                     st.link_button("🔗 카카오 리뷰 페이지로 이동", kakao_url, use_container_width=True)
                 else:
                     st.caption("등록된 카카오 리뷰 URL이 없습니다.")
+
+        # ── 지도로 보기 / 새로 검색 (home.py 주차장 정보 표와 동일한 버튼) ──
+        st.write("")
+        btn_col1, btn_col2, btn_col3 = st.columns([2, 1, 1])
+        with btn_col2:
+            if st.button("🗺️ 지도로 보기", use_container_width=True, key="btn_analysis_map"):
+                # 홈페이지와 동일한 방식: search_query에 선택한 주차장명을 넣어두면
+                # 지도.py가 이를 읽어서(main_query) 그 주차장만 필터링해서 보여준다.
+                sel_code = st.session_state.selected_kakao_pk_code
+                sel_row = top10[top10["pk_code"] == sel_code] if sel_code else top10.iloc[0:0]
+                st.session_state.search_query = sel_row.iloc[0]["pk_name"] if not sel_row.empty else None
+                st.switch_page("pages/지도.py")
+        with btn_col3:
+            if st.button("🔄 새로 검색", use_container_width=True, key="btn_analysis_reset_search"):
+                st.session_state.search_query = None
+                st.switch_page("home.py")
     else:
         st.info("리뷰 5건 이상인 주차장이 아직 없습니다.")
 else:
