@@ -162,12 +162,62 @@ if {"카카오별점", "카카오리뷰수"}.issubset(review_df.columns):
         review_df[review_df["카카오리뷰수"].fillna(0) >= 5]
         .sort_values("카카오별점", ascending=False)
         .head(10)
+        .reset_index(drop=True)
     )
+
     if len(top10):
-        show = top10[["pk_name", "district", "카카오별점", "카카오리뷰수"]].rename(
-            columns={"pk_name": "주차장명", "district": "구", "카카오별점": "평점", "카카오리뷰수": "리뷰수"}
-        )
-        st.dataframe(show, use_container_width=True, hide_index=True)
+        if "selected_kakao_pk_code" not in st.session_state:
+            st.session_state.selected_kakao_pk_code = None
+
+        TOP10_COL_WIDTHS = [1, 3, 2, 1, 1]
+        header_cols = st.columns(TOP10_COL_WIDTHS)
+        for hc, h in zip(header_cols, ["", "주차장명", "구", "평점", "리뷰수"]):
+            hc.markdown(f"**{h}**")
+        st.markdown("<hr style='margin: 4px 0;'>", unsafe_allow_html=True)
+
+        for idx, row in top10.iterrows():
+            row_cols = st.columns(TOP10_COL_WIDTHS)
+            is_selected = st.session_state.selected_kakao_pk_code == row["pk_code"]
+            btn_label = "✅" if is_selected else "선택"
+            if row_cols[0].button(btn_label, key=f"kakao_top10_select_{row['pk_code']}_{idx}", use_container_width=True):
+                st.session_state.selected_kakao_pk_code = None if is_selected else row["pk_code"]
+                st.rerun()
+
+            row_cols[1].write(row.get("pk_name", "-"))
+            row_cols[2].write(row.get("district", "-"))
+            row_cols[3].write(row.get("카카오별점", "-"))
+            리뷰수_val = row.get("카카오리뷰수")
+            row_cols[4].write(int(리뷰수_val) if pd.notna(리뷰수_val) else "-")
+
+        # ── 선택된 주차장의 카카오 리뷰 URL + 평점 표시 ──
+        if st.session_state.selected_kakao_pk_code:
+            sel_match = top10[top10["pk_code"] == st.session_state.selected_kakao_pk_code]
+            if sel_match.empty:
+                st.session_state.selected_kakao_pk_code = None
+            else:
+                sel = sel_match.iloc[0]
+                # NaN은 파이썬에서 '참'으로 취급되기 때문에 `or`로 폴백하면
+                # 첫 값이 NaN이어도 그대로 NaN이 선택되는 버그가 생긴다 (pd.isna로 명시적 체크).
+                kakao_url = sel.get("카카오리뷰URL")
+                if pd.isna(kakao_url) or not str(kakao_url).strip():
+                    kakao_url = sel.get("카카오URL")
+                kakao_url = str(kakao_url).strip() if pd.notna(kakao_url) else ""
+
+                st.write("")
+                st.markdown(
+                    f"""
+                    <div class="stat-card">
+                        <div class="label">{sel.get('pk_name', '-')} · 카카오 리뷰</div>
+                        <div class="value">⭐ {sel.get('카카오별점', '-')}점</div>
+                        <div class="sub">리뷰 {int(sel['카카오리뷰수']) if pd.notna(sel.get('카카오리뷰수')) else 0}건</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                if kakao_url and kakao_url.lower() != "nan":
+                    st.link_button("🔗 카카오 리뷰 페이지로 이동", kakao_url, use_container_width=True)
+                else:
+                    st.caption("등록된 카카오 리뷰 URL이 없습니다.")
     else:
         st.info("리뷰 5건 이상인 주차장이 아직 없습니다.")
 else:
