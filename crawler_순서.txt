@@ -4,3 +4,8 @@ crawler_parking_raw 파일을 kakao_review_crawler.py 로 카카오맵 크롤링
 kakao_review.csv파일을 kakao_review_crawler..py로 구글 맵 크롤링 후 합친후 google_review_after_kakao.csv파일로 생성
 google_review_after_kakao.csv파일을 review_preprocess.py로 전처리후 최종적으로 parking_review_crawled.csv파일로 생성
 creat_review_table.py를 통해 테이블 생성후 insert_review.py로 parking_review_crawled.csv을 생성한 테이블에 저장
+
+
+
+
+dddddd
