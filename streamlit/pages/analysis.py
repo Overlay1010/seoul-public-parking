@@ -78,10 +78,9 @@ station_yes = None
 if "역세권여부" in df.columns:
     station_yes = int(_to_bool(df["역세권여부"]).sum())
 
-stat_cols = st.columns(4)
+stat_cols = st.columns(3)
 stat_defs = [
     ("전체 주차장 수", f"{total_count:,}곳", None),
-    ("유료 주차장 평균요금", f"{avg_fee:,.0f}원" if pd.notna(avg_fee) else "-", "기본요금 기준"),
     ("전기차충전소 보유", f"{ev_yes:,}곳", f"전체의 {ev_yes/total_count*100:.1f}%" if total_count else None),
     (
         "역세권 주차장",
