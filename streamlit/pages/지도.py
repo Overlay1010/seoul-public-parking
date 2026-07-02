@@ -246,35 +246,37 @@ else:
         selected_grade = st.selectbox("난이도 등급", grades)
 
     with filt_col4:
-        # 메인 검색어가 있으면 기본값으로 채워줌 (사용자가 수정 가능)
+        # 홈 검색어(search_query)가 바뀌면 이 입력창도 그 값으로 맞춰준다 (홈 -> 지도 동기화).
+        # (map_keyword_input에 값을 대입하는 건 위젯이 생성되기 전에만 가능하므로 여기서 먼저 처리)
+        if st.session_state.get("map_keyword_synced_query") != main_query:
+            st.session_state["map_keyword_input"] = main_query or ""
+            st.session_state["map_keyword_synced_query"] = main_query
+
+        def _sync_map_keyword_to_home():
+            # 지도 검색창에 입력한 값을 홈 검색어(search_query)에도 반영한다 (지도 -> 홈 동기화).
+            new_val = st.session_state.get("map_keyword_input", "").strip()
+            st.session_state.search_query = new_val if new_val else None
+            st.session_state["map_keyword_synced_query"] = st.session_state.search_query
+
         keyword = st.text_input(
             "주차장 이름 검색",
-            value=main_query or "",
             placeholder="예: 마장동",
+            key="map_keyword_input",
+            on_change=_sync_map_keyword_to_home,
         )
 
     # =========================
     # 📌 필터 적용
     # =========================
-    # 1) 메인 검색어로 먼저 베이스 필터링 (이름/주소/역명 통합)
+    # 검색어(main_query)와 지도 검색창이 위에서 서로 동기화되므로 main_query 기준으로 필터링한다.
     filtered = search_parking(df, main_query)
 
-    # 2) 지도 페이지 자체 필터 추가 적용
     if selected_district != "전체":
         filtered = filtered[filtered["district"] == selected_district]
     if selected_fee != "전체":
         filtered = filtered[filtered["fee_type"] == selected_fee]
     if selected_grade != "전체":
         filtered = filtered[filtered["난이도등급"] == selected_grade]
-    if keyword and keyword != main_query:
-        # 사용자가 직접 수정한 경우에만 재검색
-        filtered = search_parking(df, keyword)
-        if selected_district != "전체":
-            filtered = filtered[filtered["district"] == selected_district]
-        if selected_fee != "전체":
-            filtered = filtered[filtered["fee_type"] == selected_fee]
-        if selected_grade != "전체":
-            filtered = filtered[filtered["난이도등급"] == selected_grade]
 
 st.caption(f"표시 중인 주차장: **{len(filtered)}곳** / 전체 {len(df)}곳")
 
