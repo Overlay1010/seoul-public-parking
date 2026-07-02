@@ -8,8 +8,9 @@ map_view.py
 1. 카카오맵 JS SDK 임베드 (streamlit.components.v1.html)
 2. 난이도등급(A~D) 기준 색상 마커 + 클러스터링
 3. 구 / 요금 / 등급 필터
-4. 마커 클릭 시 인포윈도우(주소, 요금, 면수, 혼잡도 등급)
+4. 마커 클릭 시 인포윈도우(주소, 요금, 면수, 혼잡도 등급, 전기차 충전소 여부, 구글 검색 링크)
 5. 메인(app.py) 검색어 연동 → 검색 결과를 지도에 자동 반영
+6. home.py에서 특정 주차장을 선택하고 넘어온 경우 → 그 주차장 마커만 표시
 """
 
 import os
@@ -72,10 +73,12 @@ def search_parking(data: pd.DataFrame, query: str) -> pd.DataFrame:
 
 
 # =========================
-# 📌 메인 검색어 연동
+# 📌 메인 검색어 / 선택된 주차장 연동
 # =========================
-# app.py에서 검색한 키워드를 session_state로 공유받아 자동 필터링
+# app.py(home.py)에서 검색한 키워드를 session_state로 공유받아 자동 필터링
 main_query = st.session_state.get("search_query", None)
+# home.py 테이블에서 선택한 주차장 코드 (있으면 그 마커만 표시)
+selected_pk_code = st.session_state.get("selected_pk_code", None)
 
 # =========================
 # 🎨 헤더
@@ -117,57 +120,81 @@ if not KAKAO_JS_KEY:
         icon="⚠️",
     )
 
-# 메인에서 검색어를 갖고 온 경우 배너 표시
-if main_query:
-    st.info(f"🔍 메인에서 검색한 **'{main_query}'** 결과를 지도에 표시합니다. 아래 필터로 추가 조회할 수 있어요.", icon="🔗")
+# =========================================================================
+# 📍 선택된 주차장이 있는 경우: 그 마커만 표시 (필터 UI 스킵)
+# =========================================================================
+if selected_pk_code:
+    filtered = df[df["pk_code"] == selected_pk_code]
 
-# =========================
-# 🔍 필터 영역
-# =========================
-filt_col1, filt_col2, filt_col3, filt_col4 = st.columns([1.2, 1, 1, 1])
+    if filtered.empty:
+        st.warning("선택한 주차장 정보를 찾을 수 없습니다. 전체 주차장을 표시합니다.")
+        selected_pk_code = None
+    else:
+        pk_name = filtered.iloc[0].get("pk_name", "선택한 주차장")
+        col1, col2 = st.columns([4, 1])
+        with col1:
+            st.info(f"📍 **{pk_name}** 주차장만 지도에 표시하고 있어요.", icon="📌")
+        with col2:
+            if st.button("전체 보기", use_container_width=True, key="btn_show_all"):
+                st.session_state.selected_pk_code = None
+                st.session_state.selected_pk_name = None
+                st.rerun()
 
-with filt_col1:
-    districts = ["전체"] + sorted(df["district"].dropna().unique().tolist())
-    selected_district = st.selectbox("구 선택", districts)
+# =========================================================================
+# 🔍 선택된 주차장이 없는 경우: 기존 검색/필터 로직 사용
+# =========================================================================
+if not selected_pk_code:
+    # 메인에서 검색어를 갖고 온 경우 배너 표시
+    if main_query:
+        st.info(f"🔍 메인에서 검색한 **'{main_query}'** 결과를 지도에 표시합니다. 아래 필터로 추가 조회할 수 있어요.", icon="🔗")
 
-with filt_col2:
-    fee_types = ["전체"] + sorted(df["fee_type"].dropna().unique().tolist())
-    selected_fee = st.selectbox("요금 유형", fee_types)
+    # =========================
+    # 🔍 필터 영역
+    # =========================
+    filt_col1, filt_col2, filt_col3, filt_col4 = st.columns([1.2, 1, 1, 1])
 
-with filt_col3:
-    grades = ["전체", "A", "B", "C", "D"]
-    selected_grade = st.selectbox("난이도 등급", grades)
+    with filt_col1:
+        districts = ["전체"] + sorted(df["district"].dropna().unique().tolist())
+        selected_district = st.selectbox("구 선택", districts)
 
-with filt_col4:
-    # 메인 검색어가 있으면 기본값으로 채워줌 (사용자가 수정 가능)
-    keyword = st.text_input(
-        "주차장 이름 검색",
-        value=main_query or "",
-        placeholder="예: 마장동",
-    )
+    with filt_col2:
+        fee_types = ["전체"] + sorted(df["fee_type"].dropna().unique().tolist())
+        selected_fee = st.selectbox("요금 유형", fee_types)
 
-# =========================
-# 📌 필터 적용
-# =========================
-# 1) 메인 검색어로 먼저 베이스 필터링 (이름/주소/역명 통합)
-filtered = search_parking(df, main_query)
+    with filt_col3:
+        grades = ["전체", "A", "B", "C", "D"]
+        selected_grade = st.selectbox("난이도 등급", grades)
 
-# 2) 지도 페이지 자체 필터 추가 적용
-if selected_district != "전체":
-    filtered = filtered[filtered["district"] == selected_district]
-if selected_fee != "전체":
-    filtered = filtered[filtered["fee_type"] == selected_fee]
-if selected_grade != "전체":
-    filtered = filtered[filtered["난이도등급"] == selected_grade]
-if keyword and keyword != main_query:
-    # 사용자가 직접 수정한 경우에만 재검색
-    filtered = search_parking(df, keyword)
+    with filt_col4:
+        # 메인 검색어가 있으면 기본값으로 채워줌 (사용자가 수정 가능)
+        keyword = st.text_input(
+            "주차장 이름 검색",
+            value=main_query or "",
+            placeholder="예: 마장동",
+        )
+
+    # =========================
+    # 📌 필터 적용
+    # =========================
+    # 1) 메인 검색어로 먼저 베이스 필터링 (이름/주소/역명 통합)
+    filtered = search_parking(df, main_query)
+
+    # 2) 지도 페이지 자체 필터 추가 적용
     if selected_district != "전체":
         filtered = filtered[filtered["district"] == selected_district]
     if selected_fee != "전체":
         filtered = filtered[filtered["fee_type"] == selected_fee]
     if selected_grade != "전체":
         filtered = filtered[filtered["난이도등급"] == selected_grade]
+    if keyword and keyword != main_query:
+        # 사용자가 직접 수정한 경우에만 재검색
+        filtered = search_parking(df, keyword)
+        if selected_district != "전체":
+            filtered = filtered[filtered["district"] == selected_district]
+        if selected_fee != "전체":
+            filtered = filtered[filtered["fee_type"] == selected_fee]
+        if selected_grade != "전체":
+            filtered = filtered[filtered["난이도등급"] == selected_grade]
 
 st.caption(f"표시 중인 주차장: **{len(filtered)}곳** / 전체 {len(df)}곳")
 
@@ -217,6 +244,8 @@ for _, row in filtered.iterrows():
     )
 
 markers_json = json.dumps(markers, ensure_ascii=False)
+# 마커가 1개(선택 모드)일 때는 클러스터링/자동 bounds 대신 해당 지점에 확대해서 보여줌
+single_marker_mode = "true" if len(markers) == 1 else "false"
 
 # =========================
 # 🗺️ 카카오맵 HTML
@@ -235,6 +264,7 @@ kakao_map_html = f"""
     map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
 
     var data = {markers_json};
+    var singleMode = {single_marker_mode};
     var bounds = new kakao.maps.LatLngBounds();
     var clusterMarkers = [];
 
@@ -259,31 +289,42 @@ kakao_map_html = f"""
       bounds.extend(pos);
       clusterMarkers.push(marker);
 
+      var content = '<div style="padding:10px 12px; font-size:13px; line-height:1.5; max-width:230px;">' +
+        '<div style="font-weight:700; margin-bottom:4px;">' + p.name + '</div>' +
+        '<div style="color:#555;">' + p.address + '</div>' +
+        '<div style="margin-top:6px;">요금: ' + (p.fee_type || '-') + (p.basic_fee ? ' (기본 ' + p.basic_fee + '원)' : '') + '</div>' +
+        '<div>면수: ' + (p.space || '-') + '면</div>' +
+        '<div>혼잡도: <b style="color:' + p.color + '">' + p.grade + ' · ' + p.grade_label + '</b></div>' +
+        (p.station ? '<div>인근역: ' + p.station + '</div>' : '') +
+        '<div>전기차 충전소 여부: <b>' + p.ev_charge + '</b></div>' +
+        '<div style="margin-top:10px;">' +
+        '<a href="https://www.google.com/search?q=' + encodeURIComponent(p.name + ' 후기') + '" target="_blank" ' +
+        'style="text-decoration:none; display:block; padding:6px; background:#4285F4; color:white; border-radius:4px; text-align:center; font-size:12px;">' +
+        '🤖 구글 AI 검색하기</a>' +
+        '</div>' +
+        '</div>';
+
       kakao.maps.event.addListener(marker, 'click', function () {{
-        var content = '<div style="padding:10px 12px; font-size:13px; line-height:1.5; max-width:230px;">' +
-          '<div style="font-weight:700; margin-bottom:4px;">' + p.name + '</div>' +
-          '<div style="color:#555;">' + p.address + '</div>' +
-          '<div style="margin-top:6px;">요금: ' + (p.fee_type || '-') + (p.basic_fee ? ' (기본 ' + p.basic_fee + '원)' : '') + '</div>' +
-          '<div>면수: ' + (p.space || '-') + '면</div>' +
-          '<div>혼잡도: <b style="color:' + p.color + '">' + p.grade + ' · ' + p.grade_label + '</b></div>' +
-          (p.station ? '<div>인근역: ' + p.station + '</div>' : '') +
-          '<div>전기차 충전소 여부: <b>' + p.ev_charge + '</b></div>' +
-          '<div style="margin-top:10px;">' +
-          '<a href="https://www.google.com/search?q=' + encodeURIComponent(p.name + ' 후기') + '" target="_blank" ' +
-          'style="text-decoration:none; display:block; padding:6px; background:#4285F4; color:white; border-radius:4px; text-align:center; font-size:12px;">' +
-          '🤖 구글 AI 검색하기</a>' +
-          '</div>' +
-          '</div>';
         infowindow.setContent(content);
         infowindow.open(map, marker);
       }});
+
+      // 선택 모드(마커 1개)일 때는 처음부터 인포윈도우를 열어둠
+      if (singleMode) {{
+        infowindow.setContent(content);
+        infowindow.open(map, marker);
+      }}
     }});
 
-    if (data.length > 0) {{
+    if (singleMode && data.length === 1) {{
+      // 선택된 주차장 1곳: 해당 위치로 확대 이동
+      map.setCenter(new kakao.maps.LatLng(data[0].lat, data[0].lng));
+      map.setLevel(3);
+    }} else if (data.length > 0) {{
       map.setBounds(bounds);
     }}
 
-    if (typeof kakao.maps.MarkerClusterer !== 'undefined') {{
+    if (!singleMode && typeof kakao.maps.MarkerClusterer !== 'undefined') {{
       var clusterer = new kakao.maps.MarkerClusterer({{
         map: map,
         averageCenter: true,
