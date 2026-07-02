@@ -13,12 +13,70 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import streamlit as st
 import pandas as pd
+from st_aggrid import AgGrid, GridOptionsBuilder, GridUpdateMode, DataReturnMode
 
 from database.select_data_test import get_parking_with_score, get_parking_with_all_reviews
 from utils import apply_common_style
 
 st.set_page_config(page_title="분석", page_icon="📊", layout="wide")
 apply_common_style()
+
+# =========================
+# 🎨 AgGrid 커스텀 스타일 (home.py와 동일 — AgGrid는 iframe 안에서 그려지기 때문에
+# st.markdown의 CSS가 안 먹어서 AgGrid(..., custom_css=...)로 iframe 내부에 직접 주입한다.)
+# =========================
+AGGRID_CUSTOM_CSS = {
+    ".ag-root-wrapper": {
+        "border-radius": "14px",
+        "overflow": "hidden",
+        "border": "1px solid #334155",
+        "box-shadow": "0 2px 12px rgba(0,0,0,0.25)",
+    },
+    ".ag-header": {
+        "background-color": "#0f172a !important",
+        "border-bottom": "2px solid #3b82f6 !important",
+    },
+    ".ag-header-cell-label": {
+        "color": "#94a3b8 !important",
+        "font-weight": "700 !important",
+        "letter-spacing": "0.02em",
+    },
+    ".ag-header-cell": {
+        "background-color": "#0f172a !important",
+    },
+    ".ag-row": {
+        "background-color": "#1e293b !important",
+        "color": "#f1f5f9 !important",
+        "cursor": "pointer",
+    },
+    ".ag-row-odd": {
+        "background-color": "#1a2436 !important",
+    },
+    ".ag-row-hover": {
+        "background-color": "rgba(59, 130, 246, 0.15) !important",
+    },
+    ".ag-row-selected": {
+        "background-color": "rgba(59, 130, 246, 0.28) !important",
+    },
+    ".ag-cell": {
+        "color": "#f1f5f9 !important",
+        "border-color": "#334155 !important",
+    },
+    ".ag-paging-panel": {
+        "background-color": "#0f172a !important",
+        "color": "#94a3b8 !important",
+        "border-top": "1px solid #334155 !important",
+    },
+    ".ag-icon": {
+        "color": "#94a3b8 !important",
+    },
+    ".ag-body-viewport": {
+        "background-color": "#1e293b !important",
+    },
+    ".ag-center-cols-viewport": {
+        "background-color": "#1e293b !important",
+    },
+}
 
 st.markdown(
     """
@@ -209,13 +267,14 @@ if {"카카오별점", "카카오리뷰수"}.issubset(review_df.columns):
         if "selected_kakao_pk_code" not in st.session_state:
             st.session_state.selected_kakao_pk_code = None
 
-        # 검색어/선택한 주차장이 바뀌면 페이지를 1페이지로 초기화
+        # 검색어/선택한 주차장이 바뀌어 새로운 결과 목록으로 넘어온 경우에만 선택 상태를 다시 잡는다.
+        # (여기서 매번 초기화하면 아래 ✅ 선택해제 버튼을 눌러도 다시 선택되어버리므로,
+        #  '이 컨텍스트에 처음 들어왔을 때'만 동작하도록 시그니처로 구분한다.)
         current_sig = (search_query, focus_pk_code)
-        if st.session_state.get("kakao_table_page_sig") != current_sig:
-            st.session_state.kakao_table_page = 1
-            st.session_state.kakao_table_page_sig = current_sig
-        if "kakao_table_page" not in st.session_state:
-            st.session_state.kakao_table_page = 1
+        if st.session_state.get("kakao_context_sig") != current_sig:
+            st.session_state.kakao_context_sig = current_sig
+            # 결과가 딱 1건이면(홈에서 특정 주차장을 선택하고 넘어온 경우 등) 클릭 없이 바로 선택된 것으로 취급
+            st.session_state.selected_kakao_pk_code = top10.iloc[0]["pk_code"] if len(top10) == 1 else None
 
         TOP10_COL_WIDTHS = [1, 3, 2, 1, 1]
         TOP10_HEADERS = ["", "주차장명", "구", "평점", "리뷰수"]
@@ -255,38 +314,65 @@ if {"카카오별점", "카카오리뷰수"}.issubset(review_df.columns):
                 render_top10_header()
                 render_top10_row(sel_match.iloc[0], key_suffix="selected")
         else:
-            # ---- 전체 목록 (10개씩 페이지네이션) ----
-            KAKAO_PAGE_SIZE = 10
-            total_rows = len(top10)
-            total_pages = max(1, (total_rows - 1) // KAKAO_PAGE_SIZE + 1)
-            st.session_state.kakao_table_page = min(st.session_state.kakao_table_page, total_pages)
+            # ---- 전체 목록: home.py 주차장 정보 표와 동일하게 AgGrid로 표시 ----
+            # (정렬 가능한 헤더 + 행을 클릭하면 '선택' 버튼을 따로 누르지 않아도
+            #  바로 선택되어 아래 평점/리뷰URL 카드가 곧바로 표시된다)
+            st.caption("행을 클릭하면 해당 주차장의 카카오 평점을 바로 확인할 수 있어요.")
 
-            page = st.session_state.kakao_table_page
-            start_idx = (page - 1) * KAKAO_PAGE_SIZE
-            end_idx = start_idx + KAKAO_PAGE_SIZE
-            page_df = top10.iloc[start_idx:end_idx]
+            grid_df = top10[["pk_code", "pk_name", "district", "카카오별점", "카카오리뷰수"]].rename(
+                columns={
+                    "pk_code": "코드",
+                    "pk_name": "주차장명",
+                    "district": "구",
+                    "카카오별점": "평점",
+                    "카카오리뷰수": "리뷰수",
+                }
+            ).reset_index(drop=True)
+            grid_df["리뷰수"] = grid_df["리뷰수"].apply(lambda v: int(v) if pd.notna(v) else 0)
 
-            render_top10_header()
+            gb = GridOptionsBuilder.from_dataframe(grid_df)
+            gb.configure_column("코드", hide=True)
+            gb.configure_default_column(sortable=True, filter=False, resizable=True, wrapText=False)
+            gb.configure_selection(selection_mode="single", use_checkbox=False, pre_selected_rows=[])
+            KAKAO_GRID_PAGE_SIZE = 10  # 10개씩 끊어서 표시
+            gb.configure_pagination(
+                paginationAutoPageSize=False,
+                paginationPageSize=KAKAO_GRID_PAGE_SIZE,
+            )
+            # domLayout="autoHeight"는 페이징 패널 높이까지 정확히 계산하지 못해서
+            # 데이터가 많을 때(예: 60여 건) 목록/페이지 버튼이 잘려 보이는 문제가 있었다.
+            # -> 높이를 고정값으로 직접 지정해서(헤더 + 행 10개 + 페이징 패널) 잘리지 않게 한다.
+            gb.configure_grid_options(rowHeight=40, headerHeight=42)
+            grid_options = gb.build()
 
-            for idx, row in page_df.iterrows():
-                render_top10_row(row, key_suffix=idx)
+            KAKAO_GRID_HEIGHT = 42 + KAKAO_GRID_PAGE_SIZE * 40 + 60  # 헤더 + 행(10개) + 페이징 패널 여유분
 
-            if total_pages > 1:
-                st.write("")
-                pcol1, pcol2, pcol3 = st.columns([1, 2, 1])
-                with pcol1:
-                    if st.button("◀ 이전", disabled=(page <= 1), use_container_width=True, key="kakao_page_prev"):
-                        st.session_state.kakao_table_page -= 1
-                        st.rerun()
-                with pcol2:
-                    st.markdown(
-                        f"<div style='text-align:center;'>{page} / {total_pages} 페이지 (전체 {total_rows}곳)</div>",
-                        unsafe_allow_html=True,
-                    )
-                with pcol3:
-                    if st.button("다음 ▶", disabled=(page >= total_pages), use_container_width=True, key="kakao_page_next"):
-                        st.session_state.kakao_table_page += 1
-                        st.rerun()
+            grid_response = AgGrid(
+                grid_df,
+                gridOptions=grid_options,
+                update_mode=GridUpdateMode.SELECTION_CHANGED,
+                data_return_mode=DataReturnMode.FILTERED_AND_SORTED,
+                fit_columns_on_grid_load=True,
+                theme="alpine-dark",
+                custom_css=AGGRID_CUSTOM_CSS,
+                allow_unsafe_jscode=True,
+                height=KAKAO_GRID_HEIGHT,
+                key="kakao_review_grid",
+            )
+
+            # AgGrid 버전에 따라 selected_rows가 list[dict] 또는 DataFrame으로 옴 -> 둘 다 처리
+            selected_rows = grid_response.get("selected_rows")
+            selected_row = None
+            if selected_rows is not None:
+                if isinstance(selected_rows, pd.DataFrame) and len(selected_rows) > 0:
+                    selected_row = selected_rows.iloc[0].to_dict()
+                elif isinstance(selected_rows, list) and len(selected_rows) > 0:
+                    selected_row = selected_rows[0]
+
+            # 새로 선택된 게 있으면 -> 세션에 반영하고 즉시 rerun해서 '1건만 보기 + 평점 카드' 화면으로 전환
+            if selected_row:
+                st.session_state.selected_kakao_pk_code = selected_row.get("코드")
+                st.rerun()
 
         # ── 선택된 주차장의 카카오 리뷰 URL + 평점 표시 (기존 그대로 유지) ──
         if st.session_state.selected_kakao_pk_code:
