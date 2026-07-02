@@ -13,6 +13,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import streamlit as st
 import pandas as pd
+import plotly.graph_objects as go
 from st_aggrid import AgGrid, GridOptionsBuilder, GridUpdateMode, DataReturnMode
 
 from database.select_data import get_parking_with_score, get_parking_with_all_reviews
@@ -77,6 +78,117 @@ AGGRID_CUSTOM_CSS = {
         "background-color": "#1e293b !important",
     },
 }
+
+# =========================================================================
+# 🎨 Plotly 다크 테마 공통 설정
+# (congestion.py와 동일한 헬퍼 — 배경 투명 + 격자선/글자색을 앱 팔레트에 맞춤)
+# =========================================================================
+def _apply_dark_layout(fig: go.Figure, height: int = 320, show_legend: bool = False, margin: dict | None = None) -> go.Figure:
+    fig.update_layout(
+        height=height,
+        margin=margin or dict(l=8, r=8, t=32, b=8),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#e2e8f0", size=13),
+        showlegend=show_legend,
+        hoverlabel=dict(bgcolor="#1e293b", font_color="#f1f5f9", bordercolor="#3b82f6"),
+        bargap=0.3,
+    )
+    fig.update_xaxes(gridcolor="#334155", zerolinecolor="#334155", color="#94a3b8", linecolor="#334155")
+    fig.update_yaxes(gridcolor="#334155", zerolinecolor="#334155", color="#94a3b8", linecolor="#334155")
+    return fig
+
+
+def _blues_gradient(n: int) -> list:
+    """값 크기에 따라 진한 파랑 -> 연한 파랑 그라데이션 색상 리스트 생성 (내림차순 정렬된 데이터 기준)"""
+    if n <= 1:
+        return ["#3b82f6"]
+    start = (29, 78, 216)   # #1d4ed8 (진한 파랑, 1위)
+    end = (147, 197, 253)   # #93c5fd (연한 파랑, 마지막)
+    colors = []
+    for i in range(n):
+        t = i / (n - 1)
+        rgb = tuple(int(start[c] + (end[c] - start[c]) * t) for c in range(3))
+        colors.append(f"rgb({rgb[0]},{rgb[1]},{rgb[2]})")
+    return colors
+
+
+def horizontal_bar(series: pd.Series, value_fmt: str = "{:,.0f}", height_per_bar: int = 26, min_height: int = 260):
+    """구별 분포처럼 카테고리가 많은 데이터를 가로 막대로 예쁘게 그려주는 공통 함수"""
+    series = series.sort_values(ascending=True)  # 가로 막대는 아래→위로 그려지므로 오름차순 정렬
+    colors = list(reversed(_blues_gradient(len(series))))
+    fig = go.Figure(
+        go.Bar(
+            x=series.values,
+            y=series.index,
+            orientation="h",
+            marker=dict(color=colors),
+            text=[value_fmt.format(v) for v in series.values],
+            textposition="outside",
+            textfont=dict(color="#f1f5f9", size=12),
+            hovertemplate="%{y}<br>" + value_fmt.replace("{", "{x:").replace("}", "}") + "<extra></extra>",
+        )
+    )
+    height = max(min_height, height_per_bar * len(series) + 40)
+    fig = _apply_dark_layout(fig, height=height, margin=dict(l=8, r=70, t=8, b=8))
+    fig.update_xaxes(rangemode="tozero")
+    return fig
+
+
+def district_combo_chart(count_series: pd.Series, space_series: pd.Series, height: int = 460):
+    """구별 '주차장 수'와 '총 면수'를 한 차트에 이중 y축 선 그래프로 함께 보여준다.
+    (막대를 서로 다른 x/y축에 그룹으로 배치하면 Plotly가 오프셋을 못 맞춰서
+     막대끼리 같은 자리에 겹쳐버리는 문제가 있어, 선 그래프로 대체했다.)
+    """
+    order = count_series.sort_values(ascending=False).index  # 주차장 수 많은 구부터 왼쪽에
+    counts = count_series.reindex(order).fillna(0)
+    spaces = space_series.reindex(order).fillna(0)
+
+    fig = go.Figure()
+    fig.add_trace(
+        go.Scatter(
+            x=list(order), y=counts.values, name="주차장 수",
+            mode="lines+markers",
+            line=dict(color="#3b82f6", width=2.5),
+            marker=dict(size=7, color="#3b82f6"),
+            yaxis="y",
+            hovertemplate="%{x}<br>주차장 수 %{y:,.0f}곳<extra></extra>",
+        )
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=list(order), y=spaces.values, name="총 면수",
+            mode="lines+markers",
+            line=dict(color="#f59e0b", width=2.5, dash="dot"),
+            marker=dict(size=7, color="#f59e0b", symbol="diamond"),
+            yaxis="y2",
+            hovertemplate="%{x}<br>총 면수 %{y:,.0f}면<extra></extra>",
+        )
+    )
+
+    fig.update_layout(
+        height=height,
+        margin=dict(l=8, r=8, t=8, b=90),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#e2e8f0", size=13),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0, font=dict(color="#e2e8f0")),
+        hoverlabel=dict(bgcolor="#1e293b", font_color="#f1f5f9", bordercolor="#3b82f6"),
+        xaxis=dict(
+            tickangle=-45,
+            gridcolor="#334155", zerolinecolor="#334155", color="#94a3b8", linecolor="#334155",
+        ),
+        yaxis=dict(
+            title="주차장 수(곳)", rangemode="tozero",
+            gridcolor="#334155", zerolinecolor="#334155", color="#94a3b8", linecolor="#334155",
+        ),
+        yaxis2=dict(
+            title="총 면수(면)", overlaying="y", side="right", rangemode="tozero",
+            gridcolor="#334155", zerolinecolor="#334155", color="#94a3b8", linecolor="#334155", showgrid=False,
+        ),
+    )
+    return fig
+
 
 st.markdown(
     """
@@ -172,21 +284,24 @@ st.divider()
 # =========================================================================
 st.subheader("🗺️ 구별 분포")
 
-d1, d2 = st.columns(2)
-with d1:
-    st.markdown("**구별 주차장 수**")
-    district_count = df["district"].value_counts().sort_values(ascending=False)
-    st.bar_chart(district_count)
-with d2:
-    st.markdown("**구별 총 주차 면수**")
-    district_space = df.groupby("district")["parking_space"].sum().sort_values(ascending=False)
-    st.bar_chart(district_space)
+st.markdown("**구별 주차장 수 · 총 면수**")
+district_count = df["district"].value_counts()
+district_space = df.groupby("district")["parking_space"].sum()
+st.plotly_chart(
+    district_combo_chart(district_count, district_space),
+    use_container_width=True,
+    config={"displayModeBar": False},
+)
 
 if "전기차충전소여부" in df.columns:
     st.markdown("**구별 전기차충전소 보유율 (상위 15개 구, %)**")
     ev_bool = _to_bool(df["전기차충전소여부"])
     ev_rate = (ev_bool.groupby(df["district"]).mean() * 100).sort_values(ascending=False).head(15)
-    st.bar_chart(ev_rate)
+    st.plotly_chart(
+        horizontal_bar(ev_rate, value_fmt="{:,.1f}%", height_per_bar=24, min_height=300),
+        use_container_width=True,
+        config={"displayModeBar": False},
+    )
 
 st.divider()
 
@@ -207,7 +322,26 @@ with r1:
             bins=[0, 1, 2, 3, 4, 5],
             labels=["0~1점", "1~2점", "2~3점", "3~4점", "4~5점"],
         )
-        st.bar_chart(rating_bins.value_counts().sort_index())
+        bin_counts = rating_bins.value_counts().sort_index()
+        fig_kakao = go.Figure(
+            go.Bar(
+                x=bin_counts.index.astype(str),
+                y=bin_counts.values,
+                marker=dict(
+                    color=bin_counts.values,
+                    colorscale=[[0, "#1e3a8a"], [1, "#60a5fa"]],
+                    line=dict(width=0),
+                ),
+                text=[f"{v:,}곳" for v in bin_counts.values],
+                textposition="outside",
+                textfont=dict(color="#f1f5f9", size=12),
+                hovertemplate="%{x}<br>%{y:,}곳<extra></extra>",
+                width=0.55,
+            )
+        )
+        fig_kakao = _apply_dark_layout(fig_kakao, height=300)
+        fig_kakao.update_yaxes(rangemode="tozero")
+        st.plotly_chart(fig_kakao, use_container_width=True, config={"displayModeBar": False})
     else:
         st.info("카카오 평점 데이터가 없습니다.")
 
@@ -215,8 +349,28 @@ with r2:
     st.markdown("**우리 서비스 사용자 리뷰 현황**")
     if "사용자리뷰수" in review_df.columns:
         has_user_review = review_df["사용자리뷰수"].fillna(0) > 0
-        st.metric("사용자 리뷰가 등록된 주차장", f"{int(has_user_review.sum()):,}곳")
-        st.metric("등록된 사용자 리뷰 총 건수", f"{int(review_df['사용자리뷰수'].fillna(0).sum()):,}건")
+        reviewed_cnt = int(has_user_review.sum())
+        total_review_cnt = int(review_df["사용자리뷰수"].fillna(0).sum())
+
+        mc1, mc2 = st.columns(2)
+        mc1.markdown(
+            f"""
+            <div class="stat-card">
+                <div class="label">사용자 리뷰 등록 주차장</div>
+                <div class="value" style="color:#3b82f6;">{reviewed_cnt:,}곳</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        mc2.markdown(
+            f"""
+            <div class="stat-card">
+                <div class="label">등록된 사용자 리뷰</div>
+                <div class="value" style="color:#3b82f6;">{total_review_cnt:,}건</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
     else:
         st.info("사용자 리뷰 데이터가 없습니다.")
 

@@ -13,6 +13,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import streamlit as st
 import pandas as pd
+import plotly.graph_objects as go
 
 from database.select_data import get_parking_with_score
 from utils import apply_common_style
@@ -32,6 +33,8 @@ GRADE_LABEL = {
     "C": "혼잡",
     "D": "매우혼잡",
 }
+
+
 
 st.markdown(
     """
@@ -89,31 +92,89 @@ st.markdown(legend_html, unsafe_allow_html=True)
 st.divider()
 
 # =========================================================================
-# 🚦 난이도 등급 분포
+# 🚦 등급별 현황 (주차장 수 · 평균 요금 · 평균 면수)
 # =========================================================================
-st.subheader("🚦 난이도 등급 분포")
-st.bar_chart(grade_counts.reindex(["A", "B", "C", "D"]).fillna(0))
+st.subheader("🚦 등급별 현황 (주차장 수 · 평균 요금 · 평균 면수)")
 
-st.divider()
-
-# =========================================================================
-# 📈 등급별 평균 요금 · 면수
-# =========================================================================
-st.subheader("📈 등급별 평균 요금 · 면수")
+grade_order = ["A", "B", "C", "D"]
+grade_series = grade_counts.reindex(grade_order).fillna(0).astype(int)
 
 grade_stats = (
     df.groupby("난이도등급")
     .agg(평균요금=("basic_fee", "mean"), 평균면수=("parking_space", "mean"))
-    .reindex(["A", "B", "C", "D"])
+    .reindex(grade_order)
+)
+fee_vals = grade_stats["평균요금"].fillna(0)
+space_vals = grade_stats["평균면수"].fillna(0)
+
+grade_x = [f"{g} · {GRADE_LABEL[g]}" for g in grade_order]
+
+fig_combo = go.Figure()
+fig_combo.add_trace(
+    go.Scatter(
+        x=grade_x,
+        y=grade_series.values,
+        name="주차장 수(곳)",
+        mode="lines+markers+text",
+        line=dict(color="#3b82f6", width=3),
+        marker=dict(size=10, color="#3b82f6"),
+        text=[f"{v:,}곳" for v in grade_series.values],
+        textposition="top center",
+        textfont=dict(color="#93c5fd", size=12),
+        yaxis="y",
+        hovertemplate="%{x}<br>주차장 수 %{y:,}곳<extra></extra>",
+    )
+)
+fig_combo.add_trace(
+    go.Scatter(
+        x=grade_x,
+        y=fee_vals.values,
+        name="평균 요금(원)",
+        mode="lines+markers+text",
+        line=dict(color="#f59e0b", width=3),
+        marker=dict(size=10, color="#f59e0b"),
+        text=[f"{v:,.0f}원" for v in fee_vals.values],
+        textposition="top center",
+        textfont=dict(color="#fcd34d", size=12),
+        yaxis="y2",
+        hovertemplate="%{x}<br>평균 요금 %{y:,.0f}원<extra></extra>",
+    )
+)
+fig_combo.add_trace(
+    go.Scatter(
+        x=grade_x,
+        y=space_vals.values,
+        name="평균 면수(면)",
+        mode="lines+markers+text",
+        line=dict(color="#22c55e", width=3, dash="dot"),
+        marker=dict(size=10, color="#22c55e", symbol="diamond"),
+        text=[f"{v:,.0f}면" for v in space_vals.values],
+        textposition="bottom center",
+        textfont=dict(color="#86efac", size=12),
+        yaxis="y2",
+        hovertemplate="%{x}<br>평균 면수 %{y:,.0f}면<extra></extra>",
+    )
 )
 
-gc1, gc2 = st.columns(2)
-with gc1:
-    st.markdown("**등급별 평균 기본요금(원)**")
-    st.bar_chart(grade_stats["평균요금"])
-with gc2:
-    st.markdown("**등급별 평균 주차면수**")
-    st.bar_chart(grade_stats["평균면수"])
+fig_combo.update_layout(
+    height=420,
+    margin=dict(l=8, r=8, t=8, b=8),
+    paper_bgcolor="rgba(0,0,0,0)",
+    plot_bgcolor="rgba(0,0,0,0)",
+    font=dict(color="#e2e8f0", size=13),
+    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0, font=dict(color="#e2e8f0")),
+    hoverlabel=dict(bgcolor="#1e293b", font_color="#f1f5f9", bordercolor="#3b82f6"),
+    xaxis=dict(gridcolor="#334155", zerolinecolor="#334155", color="#94a3b8", linecolor="#334155"),
+    yaxis=dict(
+        title="주차장 수(곳)", rangemode="tozero",
+        gridcolor="#334155", zerolinecolor="#334155", color="#94a3b8", linecolor="#334155",
+    ),
+    yaxis2=dict(
+        title="요금(원) / 면수(면)", overlaying="y", side="right", rangemode="tozero",
+        gridcolor="#334155", zerolinecolor="#334155", color="#94a3b8", linecolor="#334155", showgrid=False,
+    ),
+)
+st.plotly_chart(fig_combo, use_container_width=True, config={"displayModeBar": False})
 
 st.divider()
 
