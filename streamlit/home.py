@@ -19,6 +19,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import streamlit as st
 import pandas as pd
 from st_aggrid import AgGrid, GridOptionsBuilder, GridUpdateMode, DataReturnMode
+from streamlit_js_eval import get_geolocation
 
 from database.select_data_test import get_parking_with_score, get_user_reviews
 from database.insert_user_review import insert_user_review
@@ -47,6 +48,13 @@ if "analysis_focus_pk_code" not in st.session_state:
     # (이름으로 검색하면 같은 지하철역 근처 다른 주차장까지 같이 걸리기 때문에,
     #  주차장코드로 정확히 하나만 지정해서 넘긴다.)
     st.session_state.analysis_focus_pk_code = None
+if "want_geo" not in st.session_state:
+    # '내 위치' 버튼을 눌러서 브라우저 위치 권한 요청 중인지 여부
+    st.session_state.want_geo = False
+if "user_lat" not in st.session_state:
+    st.session_state.user_lat = None
+if "user_lng" not in st.session_state:
+    st.session_state.user_lng = None
 
 # =========================
 # 🎨 공통 스타일
@@ -238,6 +246,21 @@ if st.session_state.search_query is None:
             '<div class="hero-hint">검색어를 비워두고 검색하면 전체 주차장을 볼 수 있어요</div>',
             unsafe_allow_html=True,
         )
+
+        st.write("")
+        if st.button("📍 내 위치에서 가까운 주차장 보기", use_container_width=True, key="btn_locate_hero"):
+            st.session_state.want_geo = True
+            st.rerun()
+
+        if st.session_state.want_geo:
+            loc = get_geolocation()
+            if loc and loc.get("coords"):
+                st.session_state.user_lat = loc["coords"]["latitude"]
+                st.session_state.user_lng = loc["coords"]["longitude"]
+                st.session_state.want_geo = False
+                st.switch_page("pages/지도.py")
+            else:
+                st.info("📍 위치 권한 요청 중이에요. 브라우저 팝업에서 '허용'을 눌러주세요.")
 
     if submitted:
         st.session_state.search_query = query.strip()
