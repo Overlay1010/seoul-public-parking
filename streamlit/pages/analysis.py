@@ -209,6 +209,14 @@ if {"카카오별점", "카카오리뷰수"}.issubset(review_df.columns):
         if "selected_kakao_pk_code" not in st.session_state:
             st.session_state.selected_kakao_pk_code = None
 
+        # 검색어/선택한 주차장이 바뀌면 페이지를 1페이지로 초기화
+        current_sig = (search_query, focus_pk_code)
+        if st.session_state.get("kakao_table_page_sig") != current_sig:
+            st.session_state.kakao_table_page = 1
+            st.session_state.kakao_table_page_sig = current_sig
+        if "kakao_table_page" not in st.session_state:
+            st.session_state.kakao_table_page = 1
+
         TOP10_COL_WIDTHS = [1, 3, 2, 1, 1]
         TOP10_HEADERS = ["", "주차장명", "구", "평점", "리뷰수"]
 
@@ -247,11 +255,38 @@ if {"카카오별점", "카카오리뷰수"}.issubset(review_df.columns):
                 render_top10_header()
                 render_top10_row(sel_match.iloc[0], key_suffix="selected")
         else:
-            # ---- 전체 Top10 목록 ----
+            # ---- 전체 목록 (10개씩 페이지네이션) ----
+            KAKAO_PAGE_SIZE = 10
+            total_rows = len(top10)
+            total_pages = max(1, (total_rows - 1) // KAKAO_PAGE_SIZE + 1)
+            st.session_state.kakao_table_page = min(st.session_state.kakao_table_page, total_pages)
+
+            page = st.session_state.kakao_table_page
+            start_idx = (page - 1) * KAKAO_PAGE_SIZE
+            end_idx = start_idx + KAKAO_PAGE_SIZE
+            page_df = top10.iloc[start_idx:end_idx]
+
             render_top10_header()
 
-            for idx, row in top10.iterrows():
+            for idx, row in page_df.iterrows():
                 render_top10_row(row, key_suffix=idx)
+
+            if total_pages > 1:
+                st.write("")
+                pcol1, pcol2, pcol3 = st.columns([1, 2, 1])
+                with pcol1:
+                    if st.button("◀ 이전", disabled=(page <= 1), use_container_width=True, key="kakao_page_prev"):
+                        st.session_state.kakao_table_page -= 1
+                        st.rerun()
+                with pcol2:
+                    st.markdown(
+                        f"<div style='text-align:center;'>{page} / {total_pages} 페이지 (전체 {total_rows}곳)</div>",
+                        unsafe_allow_html=True,
+                    )
+                with pcol3:
+                    if st.button("다음 ▶", disabled=(page >= total_pages), use_container_width=True, key="kakao_page_next"):
+                        st.session_state.kakao_table_page += 1
+                        st.rerun()
 
         # ── 선택된 주차장의 카카오 리뷰 URL + 평점 표시 (기존 그대로 유지) ──
         if st.session_state.selected_kakao_pk_code:
