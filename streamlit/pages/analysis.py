@@ -5,9 +5,8 @@ analysis.py
 - 주차장 데이터 통계 분석
 
 [기능]
-1. 요금 분석
-2. 구별 주차장 분포
-3. 리뷰 기반 분석 (카카오 리뷰 vs 우리 서비스 사용자 리뷰 비교, 평점 랭킹)
+1. 구별 주차장 분포
+2. 리뷰 기반 분석 (카카오 리뷰 vs 우리 서비스 사용자 리뷰 비교, 평점 랭킹)
 """
 import sys, os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -16,7 +15,7 @@ import streamlit as st
 import pandas as pd
 
 from database.select_data_test import get_parking_with_score, get_parking_with_all_reviews
-from utils import apply_common_style, dark_figure
+from utils import apply_common_style
 
 st.set_page_config(page_title="분석", page_icon="📊", layout="wide")
 apply_common_style()
@@ -25,7 +24,7 @@ st.markdown(
     """
     <div class="map-header">
         <h1>📊 주차장 데이터 분석</h1>
-        <p>요금 · 지역별 분포 · 리뷰 데이터를 기준으로 서울시 공영주차장을 분석합니다.</p>
+        <p>지역별 분포 · 리뷰 데이터를 기준으로 서울시 공영주차장을 분석합니다.</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -102,53 +101,6 @@ for col, (label, value, sub) in zip(stat_cols, stat_defs):
         """,
         unsafe_allow_html=True,
     )
-
-st.divider()
-
-# =========================================================================
-# 💰 요금 분석
-# =========================================================================
-st.subheader("💰 요금 분석")
-
-c1, c2 = st.columns(2)
-
-with c1:
-    st.markdown("**유·무료 비율**")
-    fee_counts = df["fee_type"].value_counts()
-    if len(fee_counts):
-        fig, ax = dark_figure((4, 4))
-        colors = ["#3b82f6", "#f59e0b", "#22c55e", "#ef4444"]
-        ax.pie(
-            fee_counts.values,
-            labels=fee_counts.index,
-            autopct="%1.0f%%",
-            colors=colors[: len(fee_counts)],
-            textprops={"color": "#e5e7eb"},
-        )
-        st.pyplot(fig)
-    else:
-        st.info("요금 유형 데이터가 없습니다.")
-
-with c2:
-    st.markdown("**요금대별 유료 주차장 수**")
-    paid_fee = paid_df["basic_fee"].dropna()
-    if len(paid_fee):
-        bins = [0, 500, 1000, 1500, 2000, 3000, 5000, paid_fee.max() + 1]
-        labels = ["~500", "500~1000", "1000~1500", "1500~2000", "2000~3000", "3000~5000", "5000+"]
-        binned = pd.cut(paid_fee, bins=bins, labels=labels, right=False)
-        counts = binned.value_counts().reindex(labels).fillna(0)
-        st.bar_chart(counts)
-    else:
-        st.info("유료 주차장 요금 데이터가 없습니다.")
-
-st.markdown("**구별 평균 기본요금 (상위 15개 구)**")
-district_fee = (
-    paid_df.groupby("district")["basic_fee"].mean().sort_values(ascending=False).head(15)
-)
-if len(district_fee):
-    st.bar_chart(district_fee)
-else:
-    st.info("구별 요금 데이터가 없습니다.")
 
 st.divider()
 
