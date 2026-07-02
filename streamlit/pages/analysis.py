@@ -282,44 +282,17 @@ if {"카카오별점", "카카오리뷰수"}.issubset(review_df.columns):
             # 결과가 딱 1건이면(홈에서 특정 주차장을 선택하고 넘어온 경우 등) 클릭 없이 바로 선택된 것으로 취급
             st.session_state.selected_kakao_pk_code = top10.iloc[0]["pk_code"] if len(top10) == 1 else None
 
-        TOP10_COL_WIDTHS = [1, 3, 2, 1, 1]
-        TOP10_HEADERS = ["", "주차장명", "구", "평점", "리뷰수"]
-
-        def render_top10_header():
-            header_cols = st.columns(TOP10_COL_WIDTHS)
-            for hc, h in zip(header_cols, TOP10_HEADERS):
-                if h:
-                    hc.markdown(f'<div class="table-header-box">{h}</div>', unsafe_allow_html=True)
-                else:
-                    hc.markdown("&nbsp;", unsafe_allow_html=True)
-
-        def render_top10_row(row, key_suffix):
-            row_cols = st.columns(TOP10_COL_WIDTHS)
-            is_selected = st.session_state.selected_kakao_pk_code == row["pk_code"]
-            btn_label = "✅" if is_selected else "선택"
-            if row_cols[0].button(btn_label, key=f"kakao_top10_select_{row['pk_code']}_{key_suffix}", use_container_width=True):
-                st.session_state.selected_kakao_pk_code = None if is_selected else row["pk_code"]
-                st.rerun()
-
-            row_cols[1].write(row.get("pk_name", "-"))
-            row_cols[2].write(row.get("district", "-"))
-            평점_val = row.get("카카오별점")
-            row_cols[3].write(평점_val if pd.notna(평점_val) else "리뷰없음")
-            리뷰수_val = row.get("카카오리뷰수")
-            row_cols[4].write(int(리뷰수_val) if pd.notna(리뷰수_val) else "-")
-
         if st.session_state.selected_kakao_pk_code:
-            # ---- 선택된 주차장 1건만 표시 (home.py 주차장 정보 표와 동일한 방식) ----
-            st.caption("선택된 주차장입니다. 다시 누르면 선택이 해제돼요.")
-
+            # ---- 선택된 주차장 1건만 표시: 아래 카드(평점/주소/리뷰URL)로 바로 보여준다 ----
             sel_match = top10[top10["pk_code"] == st.session_state.selected_kakao_pk_code]
             if sel_match.empty:
                 st.warning("선택한 주차장 정보를 찾을 수 없습니다. 선택이 초기화됩니다.")
                 st.session_state.selected_kakao_pk_code = None
                 st.rerun()
-            else:
-                render_top10_header()
-                render_top10_row(sel_match.iloc[0], key_suffix="selected")
+
+            if st.button("◀ 목록으로 돌아가기", key="btn_kakao_back_to_list"):
+                st.session_state.selected_kakao_pk_code = None
+                st.rerun()
         else:
             # ---- 전체 목록: home.py 주차장 정보 표와 동일하게 AgGrid로 표시 ----
             # (정렬 가능한 헤더 + 행을 클릭하면 '선택' 버튼을 따로 누르지 않아도
@@ -398,12 +371,15 @@ if {"카카오별점", "카카오리뷰수"}.issubset(review_df.columns):
 
                 sel_rating = sel.get("카카오별점")
                 rating_html = f"⭐ {sel_rating}점" if pd.notna(sel_rating) else "리뷰없음"
+                sel_address = sel.get("pk_address")
+                sel_address = str(sel_address).strip() if pd.notna(sel_address) and str(sel_address).strip() else "-"
 
                 st.write("")
                 st.markdown(
                     f"""
                     <div class="stat-card">
                         <div class="label">{sel.get('pk_name', '-')} · 카카오 리뷰</div>
+                        <div class="sub" style="margin-bottom:6px;">{sel_address}</div>
                         <div class="value">{rating_html}</div>
                         <div class="sub">리뷰 {int(sel['카카오리뷰수']) if pd.notna(sel.get('카카오리뷰수')) else 0}건</div>
                     </div>
