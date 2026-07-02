@@ -288,7 +288,7 @@ def get_parking_with_all_reviews():
     - 메인 대시보드/상세 페이지에서 카카오 평점과 우리 서비스 사용자 평점을 함께 표시
     [Return]
     - pandas.DataFrame
-      (컬럼: ..., 카카오별점, 카카오리뷰수, 사용자평균별점, 사용자리뷰수)
+      (컬럼: ..., 카카오별점, 카카오리뷰수, 카카오URL, 카카오리뷰URL, 사용자평균별점, 사용자리뷰수)
     """
     conn = get_connection()
     query = """
@@ -307,6 +307,8 @@ def get_parking_with_all_reviews():
         s.in_subway_radius      AS 역세권여부,
         r.rating                AS 카카오별점,
         r.review_count          AS 카카오리뷰수,
+        r.url                   AS 카카오URL,
+        r.review_url            AS 카카오리뷰URL,
         ur.avg_rating           AS 사용자평균별점,
         ur.review_cnt           AS 사용자리뷰수
     FROM parking p
