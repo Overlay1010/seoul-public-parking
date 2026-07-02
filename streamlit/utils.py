@@ -12,6 +12,55 @@ utils.py
 """
 import streamlit as st
 import datetime
+import matplotlib.pyplot as plt
+import matplotlib.font_manager as fm
+
+DARK_BG = "#0f172a"
+DARK_CARD = "#1e293b"
+DARK_GRID = "#334155"
+DARK_TEXT = "#e5e7eb"
+
+
+def _set_korean_font():
+    """
+    matplotlib 기본 폰트(DejaVu Sans)는 한글 글리프가 없어서
+    구별 이름, 요일 라벨 등이 네모(□)로 깨져 보인다.
+    OS별로 흔히 깔려 있는 한글 폰트를 찾아서 적용한다.
+    (Windows: 맑은 고딕 / Mac: AppleGothic / Linux: 나눔고딕)
+    아무것도 못 찾으면 기본값을 그대로 둔다 (경고만 나올 뿐 에러는 아님).
+    """
+    candidates = ["Malgun Gothic", "AppleGothic", "NanumGothic", "NanumBarunGothic", "Noto Sans CJK KR"]
+    try:
+        available = {f.name for f in fm.fontManager.ttflist}
+    except Exception:
+        available = set()
+    for name in candidates:
+        if name in available:
+            plt.rcParams["font.family"] = name
+            break
+    plt.rcParams["axes.unicode_minus"] = False
+
+
+_set_korean_font()
+
+
+def dark_figure(figsize=(6, 4)):
+    """
+    다크 테마(.streamlit/config.toml)에 맞춘 matplotlib Figure/Axes 생성
+    - 분석/혼잡도 페이지 등에서 파이차트, 히트맵처럼
+      st.bar_chart로 표현하기 어려운 그래프에 사용
+    """
+    fig, ax = plt.subplots(figsize=figsize)
+    fig.patch.set_facecolor(DARK_BG)
+    ax.set_facecolor(DARK_CARD)
+    ax.tick_params(colors=DARK_TEXT, labelsize=9)
+    ax.xaxis.label.set_color(DARK_TEXT)
+    ax.yaxis.label.set_color(DARK_TEXT)
+    ax.title.set_color(DARK_TEXT)
+    for spine in ax.spines.values():
+        spine.set_color(DARK_GRID)
+    ax.grid(color=DARK_GRID, alpha=0.3, linewidth=0.5)
+    return fig, ax
 
 
 def apply_common_style():
