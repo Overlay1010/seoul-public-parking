@@ -14,7 +14,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import streamlit as st
 import pandas as pd
 
-from database.select_data_test import get_parking_with_score
+from database.select_data import get_parking_with_score
 from utils import apply_common_style
 
 st.set_page_config(page_title="혼잡도", page_icon="🚦", layout="wide")

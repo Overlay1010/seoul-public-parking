@@ -15,7 +15,7 @@ import streamlit as st
 import pandas as pd
 from st_aggrid import AgGrid, GridOptionsBuilder, GridUpdateMode, DataReturnMode
 
-from database.select_data_test import get_parking_with_score, get_parking_with_all_reviews
+from database.select_data import get_parking_with_score, get_parking_with_all_reviews
 from utils import apply_common_style
 
 st.set_page_config(page_title="분석", page_icon="📊", layout="wide")

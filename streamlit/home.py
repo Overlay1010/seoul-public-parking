@@ -21,7 +21,7 @@ import pandas as pd
 from st_aggrid import AgGrid, GridOptionsBuilder, GridUpdateMode, DataReturnMode
 from streamlit_js_eval import get_geolocation
 
-from database.select_data_test import get_parking_with_score, get_user_reviews
+from database.select_data import get_parking_with_score, get_user_reviews
 from database.insert_user_review import insert_user_review
 from utils import apply_common_style
 

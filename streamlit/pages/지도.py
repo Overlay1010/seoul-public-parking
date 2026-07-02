@@ -25,7 +25,7 @@ from streamlit_js_eval import get_geolocation
 import sys, os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from utils import apply_common_style
-from database.select_data_test import get_parking_with_score
+from database.select_data import get_parking_with_score
 
 load_dotenv()
 apply_common_style()
