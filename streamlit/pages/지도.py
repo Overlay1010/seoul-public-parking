@@ -313,6 +313,7 @@ for _, row in filtered.iterrows():
         "lng": float(row["longitude"]),
         "fee_type": _safe(row.get("fee_type")),
         "basic_fee": _safe(row.get("basic_fee")),
+        "basic_time": _safe(row.get("basic_time")),
         "space": _safe(row.get("parking_space")),
         "grade": grade,
         "grade_label": GRADE_LABEL.get(grade, ""),
@@ -456,7 +457,7 @@ kakao_map_html = f"""
         '<div style="font-weight:700; margin-bottom:4px;">' + p.name + '</div>' +
         '<div style="color:#555;">' + p.address + '</div>' +
         (p.distance !== undefined ? '<div style="margin-top:4px; color:#1d4ed8; font-weight:600;">📍 내 위치에서 ' + p.distance + 'km</div>' : '') +
-        '<div style="margin-top:6px;">요금: ' + (p.fee_type || '-') + (p.basic_fee ? ' (기본 ' + p.basic_fee + '원)' : '') + '</div>' +
+        '<div style="margin-top:6px;">요금: ' + (p.fee_type || '-') + (p.basic_fee ? ' (기본 ' + p.basic_fee + '원' + (p.basic_time ? '/' + p.basic_time + '분' : '') + ')' : '') + '</div>' +
         '<div>면수: ' + (p.space || '-') + '면</div>' +
         '<div>혼잡도: <b style="color:' + p.color + '">' + p.grade + ' · ' + p.grade_label + '</b></div>' +
         (p.station ? '<div>인근역: ' + p.station + '</div>' : '') +

@@ -94,17 +94,27 @@ st.divider()
 # =========================================================================
 # 🚦 등급별 현황 (주차장 수 · 평균 요금 · 평균 면수)
 # =========================================================================
-st.subheader("🚦 등급별 현황 (주차장 수 · 평균 요금 · 평균 면수)")
+st.subheader("🚦 등급별 현황 (주차장 수 · 평균 분당요금 · 평균 면수)")
+st.caption("💡 요금은 주차장마다 기본시간(5분/10분 등)이 달라서 단순 비교가 어려워, 분당 요금(원/분)으로 환산해서 비교해요.")
 
 grade_order = ["A", "B", "C", "D"]
 grade_series = grade_counts.reindex(grade_order).fillna(0).astype(int)
 
+# ⚠️ basic_fee(기본요금)는 주차장마다 기준 시간(basic_time, 5분/10분 등)이 달라서
+# 단순 평균을 내면 요금 비교가 왜곡된다. -> 분당요금(원/분)으로 정규화해서 비교한다.
+if "basic_time" in df.columns:
+    fee_per_min = df["basic_fee"] / df["basic_time"].replace({0: pd.NA})
+else:
+    fee_per_min = pd.Series(dtype=float)
+
+df_fee = df.assign(분당요금=fee_per_min)
+
 grade_stats = (
-    df.groupby("난이도등급")
-    .agg(평균요금=("basic_fee", "mean"), 평균면수=("parking_space", "mean"))
+    df_fee.groupby("난이도등급")
+    .agg(평균분당요금=("분당요금", "mean"), 평균면수=("parking_space", "mean"))
     .reindex(grade_order)
 )
-fee_vals = grade_stats["평균요금"].fillna(0)
+fee_vals = grade_stats["평균분당요금"].fillna(0)
 space_vals = grade_stats["평균면수"].fillna(0)
 
 grade_x = [f"{g} · {GRADE_LABEL[g]}" for g in grade_order]
@@ -129,15 +139,15 @@ fig_combo.add_trace(
     go.Scatter(
         x=grade_x,
         y=fee_vals.values,
-        name="평균 요금(원)",
+        name="평균 분당요금(원/분)",
         mode="lines+markers+text",
         line=dict(color="#f59e0b", width=3),
         marker=dict(size=10, color="#f59e0b"),
-        text=[f"{v:,.0f}원" for v in fee_vals.values],
+        text=[f"{v:,.0f}원/분" for v in fee_vals.values],
         textposition="top center",
         textfont=dict(color="#fcd34d", size=12),
         yaxis="y2",
-        hovertemplate="%{x}<br>평균 요금 %{y:,.0f}원<extra></extra>",
+        hovertemplate="%{x}<br>평균 분당요금 %{y:,.0f}원/분<extra></extra>",
     )
 )
 fig_combo.add_trace(
@@ -170,7 +180,7 @@ fig_combo.update_layout(
         gridcolor="#334155", zerolinecolor="#334155", color="#94a3b8", linecolor="#334155",
     ),
     yaxis2=dict(
-        title="요금(원) / 면수(면)", overlaying="y", side="right", rangemode="tozero",
+        title="분당요금(원/분) / 면수(면)", overlaying="y", side="right", rangemode="tozero",
         gridcolor="#334155", zerolinecolor="#334155", color="#94a3b8", linecolor="#334155", showgrid=False,
     ),
 )

@@ -377,7 +377,8 @@ if "selected_pk_name" not in st.session_state:
     st.session_state.selected_pk_name = None
 
 show_cols = [
-    "pk_code", "pk_name", "pk_address", "fee_type", "basic_fee",
+    "pk_code", "pk_name", "pk_address", "fee_type", "basic_fee", "basic_time",
+    "daily_max_fee", "monthly_fee",
     "parking_space", "난이도등급", "최근접역명", "전기차충전소여부",
 ]
 show_cols = [c for c in show_cols if c in base_df.columns]
@@ -388,6 +389,9 @@ col_rename = {
     "pk_address":      "주소",
     "fee_type":        "요금유형",
     "basic_fee":       "기본요금",
+    "basic_time":      "기본시간",
+    "daily_max_fee":   "하루최대요금",
+    "monthly_fee":     "월정기주차료",
     "parking_space":   "주차면수",
     "난이도등급":      "난이도",
     "최근접역명":      "인근 지하철역",
@@ -396,8 +400,31 @@ col_rename = {
 
 table_df = base_df[show_cols].rename(columns=col_rename).reset_index(drop=True)
 if "기본요금" in table_df.columns:
-    # DB에서 float(예: 400.0)로 내려오는 기본요금을 화면에는 정수로 보여준다.
-    table_df["기본요금"] = pd.to_numeric(table_df["기본요금"], errors="coerce").fillna(0).astype(int)
+    # DB에서 float(예: 400.0)로 내려오는 기본요금을 정수로 변환
+    fee_num = pd.to_numeric(table_df["기본요금"], errors="coerce").fillna(0).astype(int)
+    if "기본시간" in table_df.columns:
+        # 기본요금만 보면 '몇 분당 요금인지' 알 수 없어서 오해의 소지가 있었다.
+        # (예: 250원이 5분 단위인 곳도, 10분 단위인 곳도 있음) -> '250원/5분'처럼 합쳐서 표시.
+        time_num = pd.to_numeric(table_df["기본시간"], errors="coerce")
+        table_df["기본요금"] = [
+            f"{fee:,}원/{int(t)}분" if pd.notna(t) and t > 0 else f"{fee:,}원"
+            for fee, t in zip(fee_num, time_num)
+        ]
+        table_df = table_df.drop(columns=["기본시간"])
+    else:
+        table_df["기본요금"] = fee_num.map(lambda v: f"{v:,}원")
+if "하루최대요금" in table_df.columns:
+    daily_max_num = pd.to_numeric(table_df["하루최대요금"], errors="coerce")
+    table_df["하루최대요금"] = daily_max_num.map(lambda v: f"{int(v):,}원" if pd.notna(v) and v > 0 else "-")
+
+if "월정기주차료" in table_df.columns:
+    # ⚠️ DB에 '월정기주차 가능여부'를 나타내는 전용 컬럼이 없어서,
+    #    월정기주차료(monthly_fee)가 0이거나 비어있으면 '불가능'으로 간주해서 만든 값입니다.
+    #    실제로 전용 컬럼이 있다면 이 부분을 그 컬럼 기준으로 바꿔야 합니다.
+    monthly_num = pd.to_numeric(table_df["월정기주차료"], errors="coerce")
+    table_df["월정기주차가능여부"] = monthly_num.apply(lambda v: "가능" if pd.notna(v) and v > 0 else "불가능")
+    table_df["월정기주차료"] = monthly_num.map(lambda v: f"{int(v):,}원" if pd.notna(v) and v > 0 else "-")
+
 if "전기차충전소여부" in table_df.columns:
     table_df["전기차충전소여부"] = (
         table_df["전기차충전소여부"].fillna("N").astype(str).str.upper().replace({"": "N"})
@@ -432,11 +459,16 @@ if st.session_state.selected_pk_code:
                     {r.get('주소', '-')}
                 </div>
                 <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:0.88rem; color:#e2e8f0;">
-                    <span>💰 {r.get('요금유형', '-')} {r.get('기본요금', '-')}원</span>
+                    <span>💰 {r.get('요금유형', '-')} {r.get('기본요금', '-')}</span>
+                    <span>🔺 하루최대 {r.get('하루최대요금', '-')}</span>
                     <span>🅿️ {r.get('주차면수', '-')}면</span>
                     <span>⚠️ 난이도 {r.get('난이도', '-')}</span>
                     <span>🚇 {r.get('인근 지하철역', '-') or '인근역 정보없음'}</span>
                     <span>⚡ 전기차 {r.get('전기차충전소여부', 'N')}</span>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:0.88rem; color:#e2e8f0; margin-top:8px;">
+                    <span>📅 월정기주차 {r.get('월정기주차가능여부', '-')}</span>
+                    <span>💳 월정기요금 {r.get('월정기주차료', '-')}</span>
                 </div>
             </div>
             """,

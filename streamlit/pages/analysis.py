@@ -67,6 +67,11 @@ AGGRID_CUSTOM_CSS = {
         "background-color": "#0f172a !important",
         "color": "#94a3b8 !important",
         "border-top": "1px solid #334155 !important",
+        "height": "44px !important",
+        "min-height": "44px !important",
+        "display": "flex !important",
+        "align-items": "center !important",
+        "justify-content": "flex-end !important",
     },
     ".ag-icon": {
         "color": "#94a3b8 !important",
@@ -469,18 +474,22 @@ if {"카카오별점", "카카오리뷰수"}.issubset(review_df.columns):
             gb.configure_column("코드", hide=True)
             gb.configure_default_column(sortable=True, filter=False, resizable=True, wrapText=False)
             gb.configure_selection(selection_mode="single", use_checkbox=False, pre_selected_rows=[])
-            KAKAO_GRID_PAGE_SIZE = 10  # 10개씩 끊어서 표시
+            # home.py의 '주차장 정보' 표와 동일하게 페이지 크기를 10으로 맞춰서,
+            # 카카오 리뷰 목록의 높이도 주차장 목록과 같은 높이로 제한한다.
+            KAKAO_GRID_PAGE_SIZE = min(max(len(grid_df), 1), 10)
             gb.configure_pagination(
                 paginationAutoPageSize=False,
                 paginationPageSize=KAKAO_GRID_PAGE_SIZE,
             )
-            # domLayout="autoHeight"는 페이징 패널 높이까지 정확히 계산하지 못해서
-            # 데이터가 많을 때(예: 60여 건) 목록/페이지 버튼이 잘려 보이는 문제가 있었다.
-            # -> 높이를 고정값으로 직접 지정해서(헤더 + 행 10개 + 페이징 패널) 잘리지 않게 한다.
+            # ⚠️ domLayout="autoHeight"는 페이징 패널(◀▶ 버튼) 높이를 계산에 포함하지
+            # 않아서, 페이지가 여러 개일 때 그 부분이 통째로 잘려 보이는 문제가 있다.
+            # -> 대신 고정 높이를 직접 계산해서 쓴다. 페이징 패널 높이는 위
+            # AGGRID_CUSTOM_CSS에서 44px로 못박아뒀으므로(.ag-paging-panel),
+            # 아래 계산식과 정확히 맞아떨어져서 빈 여백도 안 남는다.
             gb.configure_grid_options(rowHeight=40, headerHeight=42)
             grid_options = gb.build()
 
-            KAKAO_GRID_HEIGHT = 42 + KAKAO_GRID_PAGE_SIZE * 40 + 60  # 헤더 + 행(10개) + 페이징 패널 여유분
+            KAKAO_GRID_HEIGHT = 42 + KAKAO_GRID_PAGE_SIZE * 40 + 44  # 헤더 + 행(최대 10개) + 페이징 패널(44px, CSS로 고정)
 
             grid_response = AgGrid(
                 grid_df,
