@@ -188,6 +188,9 @@
 
 
 ## 🖇️ERD
+
+<img width="1180" height="832" alt="erd" src="https://github.com/user-attachments/assets/7c3b5507-5401-4371-864c-72782b12852b" />
+
 ![ERD](image/erd.png)
 
 <br>
@@ -253,11 +256,17 @@ Streamlit 실행
 
 
 ## 📸 실행 화면
+
+<img width="1906" height="897" alt="project_screenshot" src="https://github.com/user-attachments/assets/5ca19c58-9fca-4321-a4a1-0a1014a51d23" />
+
 ![홈화면](project_screenshot.png)
 <br>
 <br>
 
 ## 수행결과(테스트 및 시연 페이지, 캡처본)
+
+<img width="1906" height="897" alt="project_screenshot" src="https://github.com/user-attachments/assets/5ca19c58-9fca-4321-a4a1-0a1014a51d23" />
+
 ![홈화면](project_screenshot.png)
 실행 gif 넣을 예정
 <br><br>
