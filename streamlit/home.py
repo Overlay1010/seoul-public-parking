@@ -6,7 +6,7 @@ home.py
 
 [구성]
 1. 첫 화면: 중앙 검색창 (이름 / 주소 / 최근접역명 통합 검색)
-2. 검색 후: 통계 카드 + 등급 분포 + 데이터 테이블 (컬럼별 필터/정렬 지원)
+2. 검색 후: 통계 카드 + 데이터 테이블 (컬럼 정렬 지원)
 3. 테이블에서 주차장 행을 선택하면 하단에 해당 주차장 리뷰 작성/조회 섹션 표시
 """
 import sys
@@ -198,7 +198,7 @@ base_df = search_parking(df, st.session_state.search_query)
 # 작은 뒤로가기 버튼 (검색화면으로 복귀)
 back_col, _ = st.columns([1, 9])
 with back_col:
-    st.button("← 뒤로가기", key="btn_back",
+    st.button("⬅️뒤로", key="btn_back",
               on_click=lambda: st.session_state.update(search_query=None))
 
 # =========================================================================
@@ -272,21 +272,8 @@ for col, (label, value, sub) in zip(stat_cols, stat_defs):
 
 st.write("")
 
-# 난이도등급 분포
-if "난이도등급" in base_df.columns and len(base_df):
-    grade_counts = base_df["난이도등급"].value_counts()
-    legend_html = "".join(
-        f'<span class="legend-chip" style="background:{GRADE_COLOR.get(g, "#6b7280")}">'
-        f'{g} · {GRADE_LABEL.get(g, g)} {grade_counts.get(g, 0)}곳</span>'
-        for g in ["A", "B", "C", "D"]
-        if g in grade_counts.index
-    )
-    st.markdown(legend_html, unsafe_allow_html=True)
-
-st.divider()
-
 # =========================
-# 📋 데이터 테이블 출력 (버튼으로 선택 + 컬럼별 필터/정렬)
+# 📋 데이터 테이블 출력 (버튼으로 선택 + 컬럼 정렬)
 # =========================
 st.subheader("📋 주차장 정보")
 
@@ -397,96 +384,18 @@ if st.session_state.selected_pk_code:
         render_table_row(matched.iloc[0], key_suffix="selected")
 
 else:
-    # ---- 컬럼별 필터 ----
-    with st.expander("🔍 컬럼별 필터", expanded=False):
-        f_col1, f_col2, f_col3, f_col4 = st.columns(4)
+    # ---- 전체 목록 (필터 없이, 정렬 + 페이지네이션만) ----
+    sorted_table_df = apply_sort(table_df.copy())
 
-        with f_col1:
-            name_filter = st.text_input("주차장명 포함", key="filter_name", placeholder="예: 공영")
-        with f_col2:
-            addr_filter = st.text_input("주소 포함", key="filter_addr", placeholder="예: 강남")
-        with f_col3:
-            fee_options = sorted(table_df["요금유형"].dropna().unique().tolist()) if "요금유형" in table_df.columns else []
-            fee_filter = st.multiselect("요금유형", fee_options, key="filter_fee")
-        with f_col4:
-            grade_options = ["A", "B", "C", "D"]
-            grade_filter = st.multiselect("난이도", grade_options, key="filter_grade")
-
-        f_col5, f_col6, f_col7, f_col8 = st.columns(4)
-
-        with f_col5:
-            if "기본요금" in table_df.columns and table_df["기본요금"].notna().any():
-                fee_min = int(table_df["기본요금"].min())
-                fee_max = int(table_df["기본요금"].max())
-            else:
-                fee_min, fee_max = 0, 0
-            if fee_max > fee_min:
-                fee_range = st.slider("기본요금 범위(원)", fee_min, fee_max, (fee_min, fee_max), key="filter_fee_range")
-            else:
-                fee_range = (fee_min, fee_max)
-
-        with f_col6:
-            if "주차면수" in table_df.columns and table_df["주차면수"].notna().any():
-                space_min = int(table_df["주차면수"].min())
-                space_max = int(table_df["주차면수"].max())
-            else:
-                space_min, space_max = 0, 0
-            if space_max > space_min:
-                space_range = st.slider("주차면수 범위", space_min, space_max, (space_min, space_max), key="filter_space_range")
-            else:
-                space_range = (space_min, space_max)
-
-        with f_col7:
-            station_filter = st.text_input("인근 지하철역 포함", key="filter_station", placeholder="예: 강남역")
-
-        with f_col8:
-            ev_filter = st.selectbox("전기차충전소", ["전체", "Y", "N"], key="filter_ev")
-
-        if st.button("필터 초기화", key="filter_reset"):
-            for k in ["filter_name", "filter_addr", "filter_fee", "filter_grade",
-                      "filter_fee_range", "filter_space_range", "filter_station", "filter_ev"]:
-                st.session_state.pop(k, None)
-            st.session_state.sort_col = None
-            st.session_state.sort_asc = True
-            st.rerun()
-
-    # ---- 필터 적용 ----
-    filtered_table_df = table_df.copy()
-
-    if name_filter:
-        filtered_table_df = filtered_table_df[filtered_table_df["주차장명"].astype(str).str.contains(name_filter, case=False, na=False)]
-    if addr_filter:
-        filtered_table_df = filtered_table_df[filtered_table_df["주소"].astype(str).str.contains(addr_filter, case=False, na=False)]
-    if fee_filter:
-        filtered_table_df = filtered_table_df[filtered_table_df["요금유형"].isin(fee_filter)]
-    if grade_filter:
-        filtered_table_df = filtered_table_df[filtered_table_df["난이도"].isin(grade_filter)]
-    if "기본요금" in filtered_table_df.columns:
-        filtered_table_df = filtered_table_df[
-            filtered_table_df["기본요금"].fillna(0).between(fee_range[0], fee_range[1])
-        ]
-    if "주차면수" in filtered_table_df.columns:
-        filtered_table_df = filtered_table_df[
-            filtered_table_df["주차면수"].fillna(0).between(space_range[0], space_range[1])
-        ]
-    if station_filter:
-        filtered_table_df = filtered_table_df[filtered_table_df["인근 지하철역"].astype(str).str.contains(station_filter, case=False, na=False)]
-    if ev_filter != "전체" and "전기차충전소여부" in filtered_table_df.columns:
-        filtered_table_df = filtered_table_df[filtered_table_df["전기차충전소여부"] == ev_filter]
-
-    filtered_table_df = filtered_table_df.reset_index(drop=True)
-    filtered_table_df = apply_sort(filtered_table_df)
-
-    # ---- 전체 목록 (페이지네이션) ----
     sort_desc = ""
     if st.session_state.sort_col:
         direction = "오름차순" if st.session_state.sort_asc else "내림차순"
         sort_desc = f" · '{st.session_state.sort_col}' {direction} 정렬 중"
-    st.caption(f"목록에서 왼쪽 '선택' 버튼을 누르면 해당 주차장의 리뷰를 작성/확인할 수 있어요 · 필터 결과 {len(filtered_table_df)}곳{sort_desc}")
+    # st.caption(f"목록에서 왼쪽 '선택' 버튼을 누르면 해당 주차장의 리뷰를 작성/확인할 수 있어요 · 전체 {len(sorted_table_df)}곳{sort_desc}")
     st.caption("컬럼 이름을 클릭하면 오름차순/내림차순으로 정렬됩니다.")
 
     PAGE_SIZE = 20
-    total_rows = len(filtered_table_df)
+    total_rows = len(sorted_table_df)
     total_pages = max(1, (total_rows - 1) // PAGE_SIZE + 1)
 
     if "table_page" not in st.session_state:
@@ -496,10 +405,10 @@ else:
     page = st.session_state.table_page
     start_idx = (page - 1) * PAGE_SIZE
     end_idx = start_idx + PAGE_SIZE
-    page_df = filtered_table_df.iloc[start_idx:end_idx]
+    page_df = sorted_table_df.iloc[start_idx:end_idx]
 
     if total_rows == 0:
-        st.info("필터 조건에 맞는 주차장이 없습니다. 필터를 조정해보세요.")
+        st.info("표시할 주차장이 없습니다.")
     else:
         render_sortable_header()
 
