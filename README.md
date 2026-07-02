@@ -17,13 +17,14 @@
 
 ## :tools: 사용 기술
 
-- Python
-- Requests
-- Pandas
-- Selenium
-- MySQL
-- SQLAlchemy
-- Streamlit
+- <img src="이미지주소" width="20"> Python
+- <img src="이미지주소" width="20"> Requests
+- <img src="이미지주소" width="20"> Pandas
+- <img src="이미지주소" width="20"> Selenium
+- <img src="이미지주소" width="20"> MySQL
+- <img src="이미지주소" width="20"> SQLAlchemy
+- <img src="이미지주소" width="20"> Streamlit
+- <img src="이미지주소" width="20"> Javascripts
 
 ---
 
