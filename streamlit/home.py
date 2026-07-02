@@ -514,8 +514,20 @@ with btn_col3:
             st.session_state.analysis_focus_pk_code = None
         st.switch_page("pages/analysis.py")
 with btn_col4:
+    # [완전 초기화] 검색어/분석용 코드뿐 아니라, 선택했던 주차장(selected_pk_code 등)과
+    # "내 위치" 정보(user_lat/lng, want_geo)까지 전부 지워서 맨 처음 검색 화면 상태로 되돌린다.
+    # search_query를 None으로 만들면 지도.py의 검색창 동기화 로직이 다음 방문 때
+    # 자동으로 빈 값으로 맞춰주므로, 지도 쪽 검색창도 함께 초기화된다.
     st.button("🔄 새로 검색", use_container_width=True, key="btn_reset",
-              on_click=lambda: st.session_state.update(search_query=None, analysis_focus_pk_code=None))
+              on_click=lambda: st.session_state.update(
+                  search_query=None,
+                  analysis_focus_pk_code=None,
+                  selected_pk_code=None,
+                  selected_pk_name=None,
+                  want_geo=False,
+                  user_lat=None,
+                  user_lng=None,
+              ))
 
 st.divider()
 

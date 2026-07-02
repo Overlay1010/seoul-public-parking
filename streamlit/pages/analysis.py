@@ -401,6 +401,15 @@ if {"카카오별점", "카카오리뷰수"}.issubset(review_df.columns):
                 sel_code = st.session_state.selected_kakao_pk_code
                 sel_row = top10[top10["pk_code"] == sel_code] if sel_code else top10.iloc[0:0]
                 st.session_state.search_query = sel_row.iloc[0]["pk_name"] if not sel_row.empty else None
+                # [버그 수정] search_query(이름)만 넣고 analysis_focus_pk_code를 갱신하지
+                # 않으면, "지도로 보기" 이후 사이드바로 다시 "분석" 페이지에 들어왔을 때
+                # focus_pk_code가 없어서(None) 정확매칭이 아닌 이름 기반 fuzzy 검색으로
+                # 빠지게 된다. 이 경우 같은 역명을 쓰는 다른 주차장들도 함께 나오는
+                # "여러 개가 같이 뜨는" 문제가 재발할 수 있다.
+                # → home.py의 "📊 분석" 버튼과 동일하게, 선택된 주차장이 있으면
+                #    analysis_focus_pk_code도 함께 갱신(없으면 None으로 초기화)해서
+                #    나중에 분석 페이지로 돌아와도 정확히 그 주차장 하나만 보이게 한다.
+                st.session_state.analysis_focus_pk_code = sel_row.iloc[0]["pk_code"] if not sel_row.empty else None
                 st.switch_page("pages/지도.py")
         with btn_col3:
             if st.button("🔄 새로 검색", use_container_width=True, key="btn_analysis_reset_search"):
