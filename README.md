@@ -8,79 +8,12 @@
 ## 🙂팀 소개 (필수)
 
 
-<table>
-<tr>
-    <th width="100">이름</th>
-    <th width="320">담당</th>
-    <th width="180">GitHub</th>
-</tr>
-
-<tr>
-    <td>최성욱</td>
-    <td>
-        🟢 Streamlit<br>
-        🔵 API<br>
-        🟠 DB<br>
-        🟣 Preprocessing<br>
-        🟤 ReadMe
-    </td>
-    <td align="center">
-    <a href="https://github.com/Overlay1010">
-        <img src="https://img.shields.io/badge/Overlay1010-181717?style=for-the-badge&logo=github&logoColor=white"/>
-    </a>
-    </td>
-</tr>
-
-<tr>
-    <td>임형준</td>
-    <td>
-        🟢 Streamlit<br>
-        🔵 API<br>
-        🟠 DB<br>
-        🟣 Preprocessing<br>
-        🟤 ReadMe
-    </td>
-    <td align="center">
-    <a href="https://github.com/HyeongJjun">
-        <img src="https://img.shields.io/badge/HyeongJjun-181717?style=for-the-badge&logo=github&logoColor=white"/>
-    </a>
-    </td>
-</tr>
-
-<tr>
-    <td>최인영</td>
-    <td>
-        🔵 API<br>
-        🟠 DB<br>
-        🟣 Preprocessing<br>
-        🟤 ReadMe
-    </td>
-    <td align="center">
-    <a href="https://github.com/inyoung9629">
-        <img src="https://img.shields.io/badge/inyoung9629-181717?style=for-the-badge&logo=github&logoColor=white"/>
-    </a>
-    </td>
-</tr>
-
-<tr>
-    <td>홍지윤</td>
-    <td>
-        🔵 API<br>
-        🟠 DB<br>
-        🟣 Preprocessing<br>
-        🟤 ReadMe
-    </td>
-    <td align="center">
-    <a href="https://github.com/JiYoon241111">
-        <img src="https://img.shields.io/badge/JiYoon241111-181717?style=for-the-badge&logo=github&logoColor=white"/>
-    </a>
-    </td>
-</tr>
-
-</table>
-
-<br>
-<br>
+| 이미지 | 이름 | 담당 | GitHub |
+| :---: | :--- | :--- | :--- |
+| <img src="이미지주소1" width="50" /> | **최성욱** | <span style="display: flex; flex-wrap: wrap; gap: 5px;"><span>🟢 Streamlit</span> <span>🔵 API</span> <span>🟠 DB</span> <span>🟣 Preprocessing</span> <span>🟤 ReadMe</span></span> | [![GitHub](https://img.shields.io/badge/OVERLAY1010-000000?style=for-the-badge&logo=github)](https://github.com/OVERLAY1010) |
+| <img src="이미지주소2" width="50" /> | **임형준** | <span style="display: flex; flex-wrap: wrap; gap: 5px;"><span>🟢 Streamlit</span> <span>🔵 API</span> <span>🟠 DB</span> <span>🟣 Preprocessing</span> <span>🟤 ReadMe</span></span> | [![GitHub](https://img.shields.io/badge/HYEONGJJUN-000000?style=for-the-badge&logo=github)](https://github.com/HYEONGJJUN) |
+| <img src="이미지주소3" width="50" /> | **최인영** | <span style="display: flex; flex-wrap: wrap; gap: 5px;"><span>🔵 API</span> <span>🟠 DB</span> <span>🟣 Preprocessing</span> <span>🟤 ReadMe</span></span> | [![GitHub](https://img.shields.io/badge/INYOUNG9629-000000?style=for-the-badge&logo=github)](https://github.com/INYOUNG9629) |
+| <img src="이미지주소4" width="50" /> | **홍지윤** | <span style="display: flex; flex-wrap: wrap; gap: 5px;"><span>🔵 API</span> <span>🟠 DB</span> <span>🟣 Preprocessing</span> <span>🟤 ReadMe</span></span> | [![GitHub](https://img.shields.io/badge/JIYOON241111-000000?style=for-the-badge&logo=github)](https://github.com/JIYOON241111) |
 
 
 ## 📄프로젝트 개요
