@@ -246,37 +246,35 @@ else:
         selected_grade = st.selectbox("난이도 등급", grades)
 
     with filt_col4:
-        # 홈 검색어(search_query)가 바뀌면 이 입력창도 그 값으로 맞춰준다 (홈 -> 지도 동기화).
-        # (map_keyword_input에 값을 대입하는 건 위젯이 생성되기 전에만 가능하므로 여기서 먼저 처리)
-        if st.session_state.get("map_keyword_synced_query") != main_query:
-            st.session_state["map_keyword_input"] = main_query or ""
-            st.session_state["map_keyword_synced_query"] = main_query
-
-        def _sync_map_keyword_to_home():
-            # 지도 검색창에 입력한 값을 홈 검색어(search_query)에도 반영한다 (지도 -> 홈 동기화).
-            new_val = st.session_state.get("map_keyword_input", "").strip()
-            st.session_state.search_query = new_val if new_val else None
-            st.session_state["map_keyword_synced_query"] = st.session_state.search_query
-
+        # 메인 검색어가 있으면 기본값으로 채워줌 (사용자가 수정 가능)
         keyword = st.text_input(
             "주차장 이름 검색",
+            value=main_query or "",
             placeholder="예: 마장동",
-            key="map_keyword_input",
-            on_change=_sync_map_keyword_to_home,
         )
 
     # =========================
     # 📌 필터 적용
     # =========================
-    # 검색어(main_query)와 지도 검색창이 위에서 서로 동기화되므로 main_query 기준으로 필터링한다.
+    # 1) 메인 검색어로 먼저 베이스 필터링 (이름/주소/역명 통합)
     filtered = search_parking(df, main_query)
 
+    # 2) 지도 페이지 자체 필터 추가 적용
     if selected_district != "전체":
         filtered = filtered[filtered["district"] == selected_district]
     if selected_fee != "전체":
         filtered = filtered[filtered["fee_type"] == selected_fee]
     if selected_grade != "전체":
         filtered = filtered[filtered["난이도등급"] == selected_grade]
+    if keyword and keyword != main_query:
+        # 사용자가 직접 수정한 경우에만 재검색
+        filtered = search_parking(df, keyword)
+        if selected_district != "전체":
+            filtered = filtered[filtered["district"] == selected_district]
+        if selected_fee != "전체":
+            filtered = filtered[filtered["fee_type"] == selected_fee]
+        if selected_grade != "전체":
+            filtered = filtered[filtered["난이도등급"] == selected_grade]
 
 st.caption(f"표시 중인 주차장: **{len(filtered)}곳** / 전체 {len(df)}곳")
 
@@ -335,7 +333,35 @@ single_marker_mode = "true" if len(markers) == 1 else "false"
 # 🗺️ 카카오맵 HTML
 # =========================
 kakao_map_html = f"""
-<div id="map" style="width:100%; height:640px; border-radius:14px; overflow:hidden;"></div>
+<div id="map" style="width:100%; height:520px; border-radius:14px; overflow:hidden;"></div>
+
+<div style="margin-top:14px; display:flex; align-items:center; gap:8px;">
+  <span style="font-weight:700; color:#f1f5f9;">🚶 로드뷰</span>
+  <button id="roadview-toggle-btn" onclick="toggleRoadviewPanel()"
+    style="background:#1e293b; color:#f1f5f9; border:1px solid #334155; border-radius:8px; padding:5px 12px; font-size:12px; cursor:pointer;">
+    ▼ 펼치기
+  </button>
+  <span id="roadview-msg" style="font-size:12px; color:#94a3b8;">지도에서 마커를 클릭하면 여기에 거리뷰가 표시돼요.</span>
+</div>
+<div id="roadview" style="width:100%; height:320px; border-radius:14px; overflow:hidden; margin-top:8px; display:none; background:#0f172a;"></div>
+
+<script>
+  var roadviewPanelOpen = false;  // 사용자가 접기/펼치기로 조절하는 상태 (기본값: 접힘)
+
+  function toggleRoadviewPanel() {{
+    var el = document.getElementById('roadview');
+    var btn = document.getElementById('roadview-toggle-btn');
+    roadviewPanelOpen = !roadviewPanelOpen;
+    if (roadviewPanelOpen) {{
+      el.style.display = el.dataset.hasContent === 'true' ? 'block' : 'none';
+      btn.innerText = '▲ 접기';
+    }} else {{
+      el.style.display = 'none';
+      btn.innerText = '▼ 펼치기';
+    }}
+  }}
+</script>
+
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey={KAKAO_JS_KEY}&libraries=clusterer&autoload=false"></script>
 <script>
   kakao.maps.load(function () {{
@@ -346,6 +372,30 @@ kakao_map_html = f"""
     }};
     var map = new kakao.maps.Map(container, options);
     map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+
+    // ── 로드뷰 준비 ──────────────────────────────
+    var roadviewEl = document.getElementById('roadview');
+    var roadviewMsgEl = document.getElementById('roadview-msg');
+    var roadviewClient = new kakao.maps.RoadviewClient();
+    var roadview = new kakao.maps.Roadview(roadviewEl);
+
+    function showRoadview(lat, lng, placeName) {{
+      var position = new kakao.maps.LatLng(lat, lng);
+      roadviewClient.getNearestPanoId(position, 50, function (panoId) {{
+        if (panoId == null) {{
+          roadviewEl.dataset.hasContent = 'false';
+          roadviewEl.style.display = 'none';
+          roadviewMsgEl.innerText = '😢 "' + placeName + '" 주변은 로드뷰(거리뷰)를 지원하지 않아요.';
+        }} else {{
+          roadviewEl.dataset.hasContent = 'true';
+          if (roadviewPanelOpen) {{
+            roadviewEl.style.display = 'block';
+          }}
+          roadviewMsgEl.innerText = '📍 "' + placeName + '" 주변 로드뷰 (드래그로 360도 회전 가능)';
+          roadview.setPanoId(panoId, position);
+        }}
+      }});
+    }}
 
     var data = {markers_json};
     var userLoc = {user_marker_json};
@@ -388,6 +438,7 @@ kakao_map_html = f"""
       kakao.maps.event.addListener(uMarker, 'click', function () {{
         infowindow.setContent('<div style="padding:8px 10px; font-size:13px; font-weight:700;">📍 내 위치</div>');
         infowindow.open(map, uMarker);
+        showRoadview(userLoc.lat, userLoc.lng, '내 위치');
       }});
     }}
 
@@ -420,12 +471,14 @@ kakao_map_html = f"""
       kakao.maps.event.addListener(marker, 'click', function () {{
         infowindow.setContent(content);
         infowindow.open(map, marker);
+        showRoadview(p.lat, p.lng, p.name);
       }});
 
       // 선택 모드(마커 1개)일 때는 처음부터 인포윈도우를 열어둠
       if (singleMode && !userLoc) {{
         infowindow.setContent(content);
         infowindow.open(map, marker);
+        showRoadview(p.lat, p.lng, p.name);
       }}
     }});
 
@@ -452,22 +505,4 @@ kakao_map_html = f"""
 </script>
 """
 
-components.html(kakao_map_html, height=660, scrolling=False)
-
-st.divider()
-
-# =========================
-# 📋 선택 결과 테이블
-# =========================
-with st.expander("📋 필터링 결과 표로 보기"):
-    show_cols = [
-        "pk_name", "pk_address", "fee_type", "basic_fee",
-        "parking_space", "난이도등급", "최근접역명", "전기차충전소여부",
-    ]
-    if "distance_km" in filtered.columns:
-        show_cols = ["distance_km"] + show_cols
-    show_cols = [c for c in show_cols if c in filtered.columns]
-    display_df = filtered[show_cols].rename(columns={"distance_km": "거리(km)"})
-    if "거리(km)" in display_df.columns:
-        display_df["거리(km)"] = display_df["거리(km)"].round(2)
-    st.dataframe(display_df, use_container_width=True)
+components.html(kakao_map_html, height=980, scrolling=False)
