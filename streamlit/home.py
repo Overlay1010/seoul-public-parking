@@ -7,7 +7,7 @@ home.py
 [구성]
 1. 첫 화면: 중앙 검색창 (이름 / 주소 / 최근접역명 통합 검색)
 2. 검색 후: 통계 카드 + 데이터 테이블 (컬럼 정렬 지원)
-3. 테이블에서 주차장 행을 선택하면 하단에 해당 주차장 리뷰 작성/조회 섹션 표시
+3. 테이블에서 주차장 '이름'을 클릭하면 하단에 해당 주차장 리뷰 작성/조회 섹션 표시
 """
 import sys
 import os
@@ -18,6 +18,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # =========================
 import streamlit as st
 import pandas as pd
+from st_aggrid import AgGrid, GridOptionsBuilder, GridUpdateMode, DataReturnMode
 
 from database.select_data_test import get_parking_with_score, get_user_reviews
 from database.insert_user_review import insert_user_review
@@ -51,6 +52,64 @@ if "analysis_focus_pk_code" not in st.session_state:
 # 🎨 공통 스타일
 # =========================
 apply_common_style()
+
+# =========================
+# 🎨 AgGrid 커스텀 스타일
+# (AgGrid는 iframe 안에서 그려지기 때문에 st.markdown의 CSS가 안 먹는다.
+#  반드시 AgGrid(..., custom_css=...)로 iframe 내부에 직접 주입해야 한다.)
+# =========================
+AGGRID_CUSTOM_CSS = {
+    ".ag-root-wrapper": {
+        "border-radius": "14px",
+        "overflow": "hidden",
+        "border": "1px solid #334155",
+        "box-shadow": "0 2px 12px rgba(0,0,0,0.25)",
+    },
+    ".ag-header": {
+        "background-color": "#0f172a !important",
+        "border-bottom": "2px solid #3b82f6 !important",
+    },
+    ".ag-header-cell-label": {
+        "color": "#94a3b8 !important",
+        "font-weight": "700 !important",
+        "letter-spacing": "0.02em",
+    },
+    ".ag-header-cell": {
+        "background-color": "#0f172a !important",
+    },
+    ".ag-row": {
+        "background-color": "#1e293b !important",
+        "color": "#f1f5f9 !important",
+        "cursor": "pointer",
+    },
+    ".ag-row-odd": {
+        "background-color": "#1a2436 !important",
+    },
+    ".ag-row-hover": {
+        "background-color": "rgba(59, 130, 246, 0.15) !important",
+    },
+    ".ag-row-selected": {
+        "background-color": "rgba(59, 130, 246, 0.28) !important",
+    },
+    ".ag-cell": {
+        "color": "#f1f5f9 !important",
+        "border-color": "#334155 !important",
+    },
+    ".ag-paging-panel": {
+        "background-color": "#0f172a !important",
+        "color": "#94a3b8 !important",
+        "border-top": "1px solid #334155 !important",
+    },
+    ".ag-icon": {
+        "color": "#94a3b8 !important",
+    },
+    ".ag-body-viewport": {
+        "background-color": "#1e293b !important",
+    },
+    ".ag-center-cols-viewport": {
+        "background-color": "#1e293b !important",
+    },
+}
 
 # =========================
 # 📌 데이터 로딩 (캐싱 적용)
@@ -281,7 +340,7 @@ for col, (label, value, sub) in zip(stat_cols, stat_defs):
 st.write("")
 
 # =========================
-# 📋 데이터 테이블 출력 (버튼으로 선택 + 컬럼 정렬)
+# 📋 데이터 테이블 출력 (이름 클릭으로 선택 + 컬럼 정렬)
 # =========================
 st.subheader("📋 주차장 정보")
 
@@ -314,128 +373,98 @@ if "전기차충전소여부" in table_df.columns:
         table_df["전기차충전소여부"].fillna("N").astype(str).str.upper().replace({"": "N"})
     )
 
-ROW_COL_WIDTHS = [1, 2, 3, 1.2, 1, 1, 1, 1.5, 1.3]
-ROW_HEADERS = ["", "주차장명", "주소", "요금유형", "기본요금", "주차면수", "난이도", "인근 지하철역", "전기차충전소여부"]
-
-if "sort_col" not in st.session_state:
-    st.session_state.sort_col = None
-if "sort_asc" not in st.session_state:
-    st.session_state.sort_asc = True
-
-
-def render_sortable_header():
-    """정렬 가능한 헤더 행. 컬럼명을 클릭하면 오름차순/내림차순이 토글됨"""
-    header_cols = st.columns(ROW_COL_WIDTHS)
-    for hc, h in zip(header_cols, ROW_HEADERS):
-        if not h:
-            continue
-        if st.session_state.sort_col == h:
-            arrow = " ▲" if st.session_state.sort_asc else " ▼"
-        else:
-            arrow = ""
-        if hc.button(f"{h}{arrow}", key=f"sort_btn_{h}", use_container_width=True):
-            if st.session_state.sort_col == h:
-                st.session_state.sort_asc = not st.session_state.sort_asc
-            else:
-                st.session_state.sort_col = h
-                st.session_state.sort_asc = True
-            st.rerun()
-    st.markdown("<hr style='margin: 4px 0;'>", unsafe_allow_html=True)
-
-
-def apply_sort(data: pd.DataFrame) -> pd.DataFrame:
-    col = st.session_state.sort_col
-    if col and col in data.columns:
-        return data.sort_values(by=col, ascending=st.session_state.sort_asc, na_position="last").reset_index(drop=True)
-    return data
-
-
-def render_table_row(row, key_suffix):
-    row_cols = st.columns(ROW_COL_WIDTHS)
-    is_selected = st.session_state.selected_pk_code == row["코드"]
-    btn_label = "✅" if is_selected else "선택"
-    if row_cols[0].button(btn_label, key=f"select_btn_{row['코드']}_{key_suffix}", use_container_width=True):
-        if is_selected:
-            st.session_state.selected_pk_code = None
-            st.session_state.selected_pk_name = None
-        else:
-            st.session_state.selected_pk_code = row["코드"]
-            st.session_state.selected_pk_name = row["주차장명"]
-        st.rerun()
-
-    row_cols[1].write(row.get("주차장명", "-"))
-    row_cols[2].write(row.get("주소", "-"))
-    row_cols[3].write(row.get("요금유형", "-"))
-    row_cols[4].write(row.get("기본요금", "-"))
-    row_cols[5].write(row.get("주차면수", "-"))
-    row_cols[6].write(row.get("난이도", "-"))
-    row_cols[7].write(row.get("인근 지하철역", "-"))
-    row_cols[8].write(row.get("전기차충전소여부", "N"))
-
-
 if st.session_state.selected_pk_code:
     # ---- 선택된 주차장 1건만 표시 ----
-    st.caption("선택된 주차장입니다. 다시 누르면 선택이 해제돼요.")
+    st.caption("선택된 주차장입니다.")
 
-    header_cols = st.columns(ROW_COL_WIDTHS)
-    for hc, h in zip(header_cols, ROW_HEADERS):
-        hc.markdown(f"**{h}**")
-    st.markdown("<hr style='margin: 4px 0;'>", unsafe_allow_html=True)
-
-    matched = table_df[table_df["코드"] == st.session_state.selected_pk_code]
-    if matched.empty:
+    picked = table_df[table_df["코드"] == st.session_state.selected_pk_code]
+    if picked.empty:
         st.warning("선택한 주차장 정보를 찾을 수 없습니다. 선택이 초기화됩니다.")
         st.session_state.selected_pk_code = None
         st.session_state.selected_pk_name = None
         st.rerun()
     else:
-        render_table_row(matched.iloc[0], key_suffix="selected")
+        r = picked.iloc[0]
+        st.markdown(
+            f"""
+            <div style="
+                background:#1e293b;
+                border:1px solid #334155;
+                border-left:4px solid #3b82f6;
+                border-radius:12px;
+                padding:14px 20px;
+                box-shadow:0 2px 12px rgba(0,0,0,0.25);
+            ">
+                <div style="font-weight:700; font-size:1.05rem; color:#f1f5f9; margin-bottom:4px;">
+                    🅿️ {r.get('주차장명', '-')}
+                </div>
+                <div style="color:#94a3b8; font-size:0.88rem; margin-bottom:8px;">
+                    {r.get('주소', '-')}
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:0.88rem; color:#e2e8f0;">
+                    <span>💰 {r.get('요금유형', '-')} {r.get('기본요금', '-')}원</span>
+                    <span>🅿️ {r.get('주차면수', '-')}면</span>
+                    <span>⚠️ 난이도 {r.get('난이도', '-')}</span>
+                    <span>🚇 {r.get('인근 지하철역', '-') or '인근역 정보없음'}</span>
+                    <span>⚡ 전기차 {r.get('전기차충전소여부', 'N')}</span>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    if st.button("◀ 목록으로 돌아가기", key="btn_back_to_list"):
+        st.session_state.selected_pk_code = None
+        st.session_state.selected_pk_name = None
+        st.rerun()
 
 else:
-    # ---- 전체 목록 (필터 없이, 정렬 + 페이지네이션만) ----
-    sorted_table_df = apply_sort(table_df.copy())
+    st.caption("행을 클릭하면 해당 주차장의 리뷰를 작성/확인할 수 있어요.")
 
-    sort_desc = ""
-    if st.session_state.sort_col:
-        direction = "오름차순" if st.session_state.sort_asc else "내림차순"
-        sort_desc = f" · '{st.session_state.sort_col}' {direction} 정렬 중"
-    # st.caption(f"목록에서 왼쪽 '선택' 버튼을 누르면 해당 주차장의 리뷰를 작성/확인할 수 있어요 · 전체 {len(sorted_table_df)}곳{sort_desc}")
-    st.caption("컬럼 이름을 클릭하면 오름차순/내림차순으로 정렬됩니다.")
+    # =========================
+    # 🧮 AgGrid: 컬럼 정렬 + 행 전체 클릭 선택이 가능한 진짜 테이블
+    # =========================
+    gb = GridOptionsBuilder.from_dataframe(table_df)
 
-    PAGE_SIZE = 20
-    total_rows = len(sorted_table_df)
-    total_pages = max(1, (total_rows - 1) // PAGE_SIZE + 1)
+    # '코드'는 선택 결과 매칭용으로만 쓰고 화면에는 숨김
+    gb.configure_column("코드", hide=True)
 
-    if "table_page" not in st.session_state:
-        st.session_state.table_page = 1
-    st.session_state.table_page = min(st.session_state.table_page, total_pages)
+    gb.configure_default_column(sortable=True, filter=False, resizable=True, wrapText=False)
+    gb.configure_selection(selection_mode="single", use_checkbox=False, pre_selected_rows=[])
+    gb.configure_pagination(
+        paginationAutoPageSize=False,
+        paginationPageSize=min(max(len(table_df), 1), 20),  # 20개 이하면 전체 표시, 넘으면 20개로 고정
+    )
+    gb.configure_grid_options(domLayout="autoHeight", rowHeight=40, headerHeight=42)
 
-    page = st.session_state.table_page
-    start_idx = (page - 1) * PAGE_SIZE
-    end_idx = start_idx + PAGE_SIZE
-    page_df = sorted_table_df.iloc[start_idx:end_idx]
+    grid_options = gb.build()
 
-    if total_rows == 0:
-        st.info("표시할 주차장이 없습니다.")
-    else:
-        render_sortable_header()
+    grid_response = AgGrid(
+        table_df,
+        gridOptions=grid_options,
+        update_mode=GridUpdateMode.SELECTION_CHANGED,
+        data_return_mode=DataReturnMode.FILTERED_AND_SORTED,
+        fit_columns_on_grid_load=True,
+        theme="alpine-dark",
+        custom_css=AGGRID_CUSTOM_CSS,
+        allow_unsafe_jscode=True,
+        key="parking_grid",
+    )
 
-        for idx, row in page_df.iterrows():
-            render_table_row(row, key_suffix=idx)
+    # AgGrid 버전에 따라 selected_rows가 list[dict] 또는 DataFrame으로 옴 -> 둘 다 처리
+    selected_rows = grid_response.get("selected_rows")
+    selected_row = None
+    if selected_rows is not None:
+        if isinstance(selected_rows, pd.DataFrame) and len(selected_rows) > 0:
+            selected_row = selected_rows.iloc[0].to_dict()
+        elif isinstance(selected_rows, list) and len(selected_rows) > 0:
+            selected_row = selected_rows[0]
 
-        if total_pages > 1:
-            st.write("")
-            pcol1, pcol2, pcol3 = st.columns([1, 2, 1])
-            with pcol1:
-                if st.button("◀ 이전", disabled=(page <= 1), use_container_width=True):
-                    st.session_state.table_page -= 1
-                    st.rerun()
-            with pcol2:
-                st.markdown(f"<div style='text-align:center;'>{page} / {total_pages} 페이지 (전체 {total_rows}곳)</div>", unsafe_allow_html=True)
-            with pcol3:
-                if st.button("다음 ▶", disabled=(page >= total_pages), use_container_width=True):
-                    st.session_state.table_page += 1
-                    st.rerun()
+    # 새로 선택된 게 있으면 -> 세션에 반영하고 즉시 rerun해서 '1건만 보기' 화면으로 전환
+    if selected_row:
+        st.session_state.selected_pk_code = selected_row.get("코드")
+        st.session_state.selected_pk_name = selected_row.get("주차장명")
+        st.rerun()
 
 st.write("")
 btn_col1, btn_col2, btn_col3, btn_col4 = st.columns([2, 1, 1, 1])
@@ -466,4 +495,4 @@ st.divider()
 if st.session_state.selected_pk_code:
     render_review_section(st.session_state.selected_pk_code, st.session_state.selected_pk_name)
 else:
-    st.info("👆 위 목록에서 주차장을 선택하면 리뷰를 작성하거나 볼 수 있어요.")
+    st.info("👆 위 목록에서 주차장 이름을 클릭하면 리뷰를 작성하거나 볼 수 있어요.")

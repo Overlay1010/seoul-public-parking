@@ -18,6 +18,8 @@ seaborn                # 통계 기반 시각화
 streamlit              # 웹 대시보드 UI 프레임워크
 folium                 # 지도 시각화 (주차장 위치 표시)
 streamlit-folium       # Streamlit에서 folium 지도 안정적으로 렌더링
+streamlit-aggrid       # streamlit 목록 외부테마
+
 
 # 데이터베이스 (MySQL)
 mysql-connector-python # MySQL 연결 드라이버
