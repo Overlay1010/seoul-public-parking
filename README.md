@@ -262,7 +262,7 @@ Streamlit 실행
 <br>
 <br>
 
-## 수행결과(테스트 및 시연 페이지, 캡처본)
+## 📈수행결과(테스트 및 시연 페이지, 캡처본)
 
 <img width="1906" height="897" alt="project_screenshot" src="https://github.com/user-attachments/assets/5ca19c58-9fca-4321-a4a1-0a1014a51d23" />
 
