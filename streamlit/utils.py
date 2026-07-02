@@ -353,11 +353,20 @@ def render_car_restriction_sidebar():
             label_visibility="collapsed",
             key="car_last4_input",
         )
-        st.button("🔍 조회", use_container_width=True, key="car_check_btn")
 
         digits = "".join(ch for ch in (car_number or "") if ch.isdigit())
 
-        if digits:
+        if digits and len(digits) != 4:
+            # 아무것도 입력하지 않았을 땐(빈칸) 아무 메시지도 보여주지 않고,
+            # 1~3자리만 입력된 상태에서만 입력창 바로 아래에 팝업처럼 안내를 띄운다.
+            st.markdown(
+                '<div class="car-result-bad" style="margin-top:0.4rem;">4자리를 입력해주세요</div>',
+                unsafe_allow_html=True,
+            )
+
+        st.button("🔍 조회", use_container_width=True, key="car_check_btn")
+
+        if len(digits) == 4:
             last_digit = int(digits[-1])
             group = _buje_group(last_digit)
 
@@ -397,8 +406,6 @@ def render_car_restriction_sidebar():
                 """,
                 unsafe_allow_html=True,
             )
-        else:
-            st.caption("번호판 끝자리를 입력하면 이번 주 제한 현황을 볼 수 있어요.")
 
         # ── 3) 제외 대상 차량 안내 (항상 표시) ──────────────
         exempt_vehicles = ["장애인 차량", "전기차", "수소차", "긴급 차량", "임산부 차량", "영유아 차량"]
