@@ -18,8 +18,8 @@
 ## :tools: 사용 기술
 
 - <img src="이미지주소" width="20"> Python
-- <img src="이미지주소" width="20"> Requests
-- <img src="이미지주소" width="20"> Pandas
+- <img src="{BD7E32A6-C7C0-40CD-BC43-B2C07017FEE1}.png" width="20"> Requests
+- <img src="{088FD27D-479E-45C4-8554-240C8764482C}.png" width="20"> Pandas
 - <img src="이미지주소" width="20"> Selenium
 - <img src="이미지주소" width="20"> MySQL
 - <img src="이미지주소" width="20"> SQLAlchemy
