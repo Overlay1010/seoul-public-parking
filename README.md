@@ -16,29 +16,27 @@
 
 <tr>
     <th width="120">구분</th>
-    <th width="180">최성욱</th>
     <th width="180">임형준</th>
+    <th width="180">최성욱</th>
     <th width="180">최인영</th>
     <th width="180">홍지윤</th>
 </tr>
 
+
+
+
 <tr>
     <th width="120"></th>
-    <th width="180">👤</th>
-    <th width="180">👤</th>
-    <th width="180"><img src="https://github.com/user-attachments/assets/6821e2ee-c5fe-4f9a-89e2-87a8df40047f" width="100"></th>
-    <th width="180">👤</th>
+    <th width="180"><img src="https://github.com/user-attachments/assets/a6fd2647-df55-40e0-85dc-144849a75b89" width="100"></th>
+    <th width="180"><img src="https://github.com/user-attachments/assets/3a739202-6d82-407f-a399-490483f134da" width="100"></th>
+    <th width="180"><img src="https://github.com/user-attachments/assets/b0f2f669-a4c7-4f87-8156-06b65370bd21" width="100"></th>
+    <th width="180"><img src="https://github.com/user-attachments/assets/ea3dbb12-e67b-4a40-a5d6-b20fd1c845e8" width="100"></th>
+
 </tr>
 
 <tr>
     <tr>
     <th>담당</th>
-    <td>
-        ● DateBase 구축,적재<br>
-        ● Streamlit 설계<br>
-        ● PreProcessing<br>
-        ● 기능 구현
-    </td>
     <td>
         ● 프로젝트 설계<br>
         ● API<br>
@@ -46,13 +44,19 @@
         ● 기능 구현
     </td>
     <td>
-        ● 리뷰 크롤링,전처리<br>
-        ● PreProcessing<br>
+        ● DateBase 구축,적재<br>
+        ● Streamlit 설계<br>
+        ● Preprocessing<br>
         ● 기능 구현
     </td>
     <td>
-        ● API<br>
-        ● PreProcessing<br>
+        ● 리뷰 크롤링<br>
+        ● Preprocessing<br>
+        ● 기능 구현
+    </td>
+    <td>
+        ● 전기차 크롤링<br>
+        ● Preprocessing<br>
         ● ReadMe
 </tr>
 
