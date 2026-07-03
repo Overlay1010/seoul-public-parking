@@ -33,30 +33,28 @@
 <tr>
     <th>담당</th>
     <td>
-        🟢 Streamlit<br>
-        🔵 API<br>
-        🟠 DB<br>
-        🟣 Preprocessing<br>
-        🟤 ReadMe
+        ● Streamlit<br>
+        ● API<br>
+        ● DB<br>
+        ● Preprocessing<br>
+        ● ReadMe
     </td>
     <td>
-        🟢 Streamlit<br>
-        🔵 API<br>
-        🟠 DB<br>
-        🟣 Preprocessing<br>
-        🟤 ReadMe
+        ● Streamlit<br>
+        ● API<br>
+        ● DB<br>
+        ● Preprocessing<br>
+        ● ReadMe
     </td>
     <td>
-        🔵 API<br>
-        🟠 DB<br>
-        🟣 Preprocessing<br>
-        🟤 ReadMe
+        ● 리뷰 크롤링
+        ● 기능 구현
     </td>
     <td>
-        🔵 API<br>
-        🟠 DB<br>
-        🟣 Preprocessing<br>
-        🟤 ReadMe
+        ● API<br>
+        ● DB<br>
+        ● Preprocessing<br>
+        ● ReadMe
     </td>
 </tr>
 
