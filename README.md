@@ -321,7 +321,16 @@
 
 <img width="1180" height="832" alt="erd" src="https://github.com/user-attachments/assets/7c3b5507-5401-4371-864c-72782b12852b" />
 
+## 테이블 관계
 
+```
+subway_station  1 : N  parking_score    (최근접역 매칭)
+
+parking  1 : 1  parking_score    (난이도 점수)
+parking  1 : 1  parking_review   (카카오맵 리뷰 요약)
+parking  1 : N  user_review      (사용자 작성 리뷰)
+
+```
 
 <br>
 <br>
