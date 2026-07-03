@@ -388,6 +388,10 @@ DB 생성
   ↓
 Streamlit 실행
 ```
+
+<br>
+<br>
+
 ### 📌 상세 실행 방법
 
 ## 1) 저장소 클론
@@ -457,7 +461,10 @@ streamlit run streamlit/app.py
 <br>
 <br>
 
-## 📈수행결과(테스트 및 시연 페이지, 캡처본)
+
+<details>
+<summary>📌 📈수행결과(테스트 및 시연 페이지, 캡처본) </summary>
+
 
 <p align="center">
   <img src="image/1.png" width="900">
@@ -552,6 +559,8 @@ streamlit run streamlit/app.py
 </p>
 
 <p align="center">[차량5부제 : 내 차 확인하기]</p>
+
+</details>
 <br>
 <br>
 
