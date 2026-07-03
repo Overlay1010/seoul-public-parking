@@ -227,17 +227,56 @@
 ## 🌳 프로젝트 구조
 
 ```text
-📁 database/
-├── connection.py                # DB 연결
-├── create_table.py              # 테이블 생성
-├── create_review_table.py       # 리뷰 테이블 생성
-├── create_user_review_table.py  # 사용자 리뷰 테이블 생성
-├── insert_api.py                # API 데이터 저장
-├── insert_review.py             # 크롤링 리뷰 저장
-├── insert_user_review.py        # 사용자 리뷰 저장
-├── select_data.py               # 주차장 조회
-├── select_data_test.py          # 테스트 조회
-└── select_review.py             # 리뷰 조회
+📁 parking_project/
+├── 📁 api/                          # 공공데이터 API 수집
+│   ├── parking_api.py               # 공영주차장 기본정보 수집
+│   └── ev_api.py                    # 전기차 충전소 정보 수집
+│
+├── 📁 crawler/                      # 리뷰 크롤링 (Selenium)
+│   ├── kakao_review_crawler.py      # 카카오맵 리뷰 크롤링
+│   └── google_crawler_after_kakao.py# 구글맵 보완 크롤링
+│
+├── 📁 preprocessing/                # 데이터 전처리
+│   ├── api_preprocess.py            # 난이도 점수 + 역세권 계산
+│   ├── pk_name_preprocess.py        # 주차장명 정제
+│   ├── review_preprocess.py         # 리뷰 데이터 정제
+│   ├── ev_preprocess.py             # 전기차 충전여부 병합 (구버전)
+│   ├── ev_charge_match.py           # 전기차 충전여부 주소·좌표 매칭
+│   └── ev_preprocess_matched.py     # 전기차 충전여부 병합 (매칭 버전)
+│
+├── 📁 database/                     # DB 연결 및 적재
+│   ├── connection.py                # DB 연결
+│   ├── create_table.py              # 테이블 생성 (parking/subway_station/parking_score)
+│   ├── create_review_table.py       # 리뷰 테이블 생성
+│   ├── create_user_review_table.py  # 사용자 리뷰 테이블 생성
+│   ├── insert_api.py                # API 데이터 저장
+│   ├── Insert_review.py             # 크롤링 리뷰 저장
+│   ├── insert_user_review.py        # 사용자 리뷰 저장
+│   └── select_data.py               # 주차장·리뷰 통합 조회
+│
+├── 📁 utils/                        # 공통 유틸 함수
+│   ├── scoring.py                   # 난이도 점수 계산 로직
+│   ├── helpers.py                   # 형변환·CSV 탐색 등 공통 함수
+│   └── match_ev_parking.py          # 전기차 충전소 매칭(별도 유틸)
+│
+├── 📁 streamlit/                    # Streamlit 대시보드
+│   ├── app.py                       # 페이지 라우터 (진입점)
+│   ├── home.py                      # 홈: 검색 + 통계 + 리뷰 작성
+│   ├── utils.py                     # 공통 스타일 + 5부제 위젯
+│   └── 📁 pages/
+│       ├── 지도.py                  # 카카오맵 시각화
+│       ├── analysis.py              # 구별 분포 + 리뷰 분석
+│       └── congestion.py            # 혼잡도(난이도 등급) 분석
+│
+├── 📁 data/                         # 수집·가공 데이터
+│   ├── raw/                         # API·크롤링 원본
+│   ├── crawled/                     # 리뷰 크롤링 결과
+│   └── processed/                   # 전처리 완료 데이터
+│
+├── config.py                        # DB/API 설정값 로드
+├── requirements.txt                 # 패키지 목록
+├── .env                             # API 키·DB 접속정보 (git 미포함)
+└── README.md
 ```
 
 </details>
