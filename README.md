@@ -387,6 +387,67 @@ DB 생성
   ↓
 Streamlit 실행
 ```
+### 📌 상세 실행 방법
+
+## 1) 저장소 클론
+```text
+bash
+git clone https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN34-1st-6Team.git
+cd SKN34-1st-6Team
+```
+## 2) 가상환경 생성 및 실행
+```text
+bash
+# Windows
+python -m venv parking_venv
+parking_venv\\Scripts\\activate
+```
+```text
+# macOS / Linux
+python -m venv parking_venv
+source parking_venv/bin/activate
+```
+
+## 3) 패키지 설치
+```text
+bash
+pip install -r requirements.txt
+```
+
+#### 4) .env 설정
+```text
+프로젝트 루트에 `.env` 파일을 만들고 아래 값을 채워주세요. (`.env`는 git에 포함되지 않습니다)
+\`\`\`env
+# DB 접속 정보
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=your_password
+DB_NAME=parking_project
+
+# 공공데이터 API 키
+SEOUL_GENERAL_KEY=서울시_공공데이터_일반인증키
+SEOUL_REALTIME_KEY=서울시_실시간주차_인증키
+EN_CHARGE_YN_KEY=전기차충전소_공공데이터_인증키
+# 카카오 API 키
+KAKAO_API_KEY=카카오_로컬API_키        # 지오코딩(주소→좌표)용
+KAKAO_JS_KEY=카카오맵_JavaScript_키    # 지도 페이지 렌더링용
+```
+## 5) DB 생성 및 데이터 적재
+```text
+bash
+python database/create_table.py          # 테이블 생성
+python api/parking_api.py                 # 공영주차장 데이터 수집
+python preprocessing/api_preprocess.py     # 난이도 점수·역세권 계산
+python database/insert_api.py              # DB 적재
+```
+
+## 6) Streamlit 실행
+```text
+bash
+streamlit run streamlit/app.py
+```
+-> 실행 후 브라우저에서 `http://localhost:8501` 로 접속하면 Streamlit 구현화면
 <br>
 <br>
 
