@@ -415,7 +415,7 @@ Streamlit 실행
 <br>
 
 <p align="center">
-  <img src="image/d4.png" width="900">
+  <img src="image/4.png" width="900">
 </p>
 
 [주차장 정보]
@@ -462,7 +462,7 @@ Streamlit 실행
 
 
 <p align="center">
-  <img src="image/map3.png" width="900">
+  <img src="image/map3.gif" width="900">
 </p>
 
 
