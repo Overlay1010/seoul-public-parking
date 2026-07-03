@@ -379,13 +379,13 @@ requirements.txt 설치
   ↓
 .env 설정
   ↓
-DB 생성
-  ↓
 공공데이터 수집
   ↓
 리뷰 크롤링
   ↓
 전처리
+  ↓
+DB 생성
   ↓
 Streamlit 실행
 ```
