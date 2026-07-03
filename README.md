@@ -91,9 +91,6 @@
 
 
 
-
-
-
 <!-- 
 
 <table>
@@ -277,10 +274,8 @@ parking  1 : N  user_review      (사용자 작성 리뷰)
 <br>
 <br>
 
-### 📋 주요 프로시저
-
-
-# 🌳 프로젝트 구조
+# 📋 주요 프로시저
+## 🌳 프로젝트 구조
 ```text
 📁 parking_project/
 ├── 📁 api/                          # 공공데이터 API 수집
