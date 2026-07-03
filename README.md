@@ -460,7 +460,7 @@ streamlit run streamlit/app.py
 <p align="center">
   <img src="image/1.png" width="900">
 </p>
-[Home]
+<p align="center">[Home]</p>
 <br>
 <br>
 
@@ -468,7 +468,7 @@ streamlit run streamlit/app.py
   <img src="image/2.png" width="900">
 </p>
 
-[혼잡도]
+<p align="center">[혼잡도]</p>
 <br>
 <br>
 
@@ -476,7 +476,7 @@ streamlit run streamlit/app.py
   <img src="image/3.png" width="900">
 </p>
 
-[확대 map]
+<p align="center">[확대 map]</p>
 <br>
 <br>
 
@@ -484,7 +484,7 @@ streamlit run streamlit/app.py
   <img src="image/4.png" width="900">
 </p>
 
-[주차장 정보]
+<p align="center">[주차장 정보]</p>
 <br>
 <br>
 
@@ -492,7 +492,7 @@ streamlit run streamlit/app.py
   <img src="image/5.gif" width="900">
 </p>
 
-[내 위치 찾기 시연]
+<p align="center">[내 위치 찾기 시연]</p>
 <br>
 <br>
 
@@ -501,7 +501,7 @@ streamlit run streamlit/app.py
   <img src="image/6.gif" width="900">
 </p>
 
-[로드뷰]
+<p align="center">[로드뷰]</p>
 <br>
 <br>
 
@@ -510,7 +510,7 @@ streamlit run streamlit/app.py
   <img src="image/map1.png" width="900">
 </p>
 
-[지도로 보기]
+<p align="center">[지도로 보기]</p>
 <br>
 <br>
 
@@ -522,7 +522,7 @@ streamlit run streamlit/app.py
 
 
 
-[지도로 보기]
+<p align="center">[마커 확인]</p>
 <br>
 <br>
 
@@ -532,7 +532,7 @@ streamlit run streamlit/app.py
 </p>
 
 
-[구글 AI 개요 검색]
+<p align="center">[구글 AI 개요 검색]</p>
 <br>
 <br>
 
@@ -541,7 +541,7 @@ streamlit run streamlit/app.py
   <img src="image/8.gif" width="900">
 </p>
 
-[카카오 리뷰 이동]
+<p align="center">[카카오 리뷰 이동]</p>
 <br>
 <br>
 
@@ -549,7 +549,7 @@ streamlit run streamlit/app.py
   <img src="image/9.gif" width="300">
 </p>
 
-[차량5부제 : 내 차 확인하기]
+<p align="center">[차량5부제 : 내 차 확인하기]</p>
 <br>
 <br>
 
