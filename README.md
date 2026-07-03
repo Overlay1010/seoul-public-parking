@@ -26,7 +26,7 @@
     <th width="120"></th>
     <th width="180">👤</th>
     <th width="180">👤</th>
-    <th width="180">👤</th>
+    <th width="180"><img src="https://github.com/user-attachments/assets/c5b5a400-af28-4084-9666-d3678d98eb4b" width="100"></th>
     <th width="180">👤</th>
 </tr>
 
