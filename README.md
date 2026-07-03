@@ -1,4 +1,4 @@
-<img width="1646" height="776" alt="6" src="https://github.com/user-attachments/assets/97afbe1d-b3cb-45a5-8585-0f2e6da2a207" /> 
+
 
 # 🛻서울시 스마트 공영주차장 정보 시스템 1차 프로젝트
 
