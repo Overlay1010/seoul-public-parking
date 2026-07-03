@@ -370,7 +370,7 @@ requirements.txt 설치
   ↓
 .env 설정
   ↓
-DB 적재
+DB 테이블 생성
   ↓
 공공데이터 수집
   ↓
