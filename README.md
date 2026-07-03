@@ -370,13 +370,15 @@ requirements.txt 설치
   ↓
 .env 설정
   ↓
+DB 적재
+  ↓
 공공데이터 수집
   ↓
 리뷰 크롤링
   ↓
 전처리
   ↓
-DB 생성
+DB 적재
   ↓
 Streamlit 실행
 ```
