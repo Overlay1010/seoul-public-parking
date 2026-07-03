@@ -353,66 +353,96 @@ Streamlit 실행
 <p align="center">
   <img src="image/1.png" width="900">
 </p>
-<br>
-<br>
 [Home]
+<br>
+<br>
 
 <p align="center">
   <img src="image/2.png" width="900">
 </p>
 
-<br>
-<br>
 [혼잡도]
+<br>
+<br>
 
 <p align="center">
   <img src="image/3.png" width="900">
 </p>
 
-<br>
-<br>
 [확대 map]
+<br>
+<br>
 
 <p align="center">
   <img src="image/d4.png" width="900">
 </p>
 
-<br>
-<br>
 [주차장 정보]
+<br>
+<br>
 
 <p align="center">
   <img src="image/5.gif" width="900">
 </p>
 
-<br>
-<br>
 [내 위치 찾기 시연]
+<br>
+<br>
+
 
 <p align="center">
   <img src="image/6.gif" width="900">
 </p>
 
-<br>
-<br>
 [로드뷰]
+<br>
+<br>
+
+
+<p align="center">
+  <img src="image/map1.png" width="900">
+</p>
+
+[지도로 보기]
+<br>
+<br>
+
+
+<p align="center">
+  <img src="image/map2.png" width="900">
+</p>
+
+
+
+
+[지도로 보기]
+<br>
+<br>
+
+
+<p align="center">
+  <img src="image/map3.png" width="900">
+</p>
+
+
+[구글 AI 개요 검색]
+<br>
+<br>
+
 
 <p align="center">
   <img src="image/8.gif" width="900">
 </p>
 
-<br>
-<br>
 [카카오 리뷰 이동]
+<br>
+<br>
 
 <p align="center">
   <img src="image/9.gif" width="900">
 </p>
 
-<br>
-<br>
 [차량5부제 : 내 차 확인하기]
-
 <br>
 <br>
 
