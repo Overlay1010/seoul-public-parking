@@ -63,13 +63,13 @@
 <tr>
     <th>GitHub</th>
     <td align="center">
-        <a href="https://github.com/Overlay1010">
-            <img src="https://img.shields.io/badge/Overlay1010-181717?style=for-the-badge&logo=github&logoColor=white"/>
+        <a href="https://github.com/HyeongJjun">
+            <img src="https://img.shields.io/badge/HyeongJjun-181717?style=for-the-badge&logo=github&logoColor=white"/>
         </a>
     </td>
     <td align="center">
-        <a href="https://github.com/HyeongJjun">
-            <img src="https://img.shields.io/badge/HyeongJjun-181717?style=for-the-badge&logo=github&logoColor=white"/>
+         <a href="https://github.com/Overlay1010">
+            <img src="https://img.shields.io/badge/Overlay1010-181717?style=for-the-badge&logo=github&logoColor=white"/>
         </a>
     </td>
     <td align="center">
@@ -212,16 +212,13 @@
 
 ## ⚒️ 사용 기술
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Requests](https://img.shields.io/badge/Requests-2C5BB4?style=for-the-badge)
-![Pandas](https://img.shields.io/badge/Pandas-150458?style=for-the-badge&logo=pandas&logoColor=white)
-![Selenium](https://img.shields.io/badge/Selenium-43B02A?style=for-the-badge&logo=selenium&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
-![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
-![OpenAPI](https://img.shields.io/badge/OpenAPI-6BA539?style=for-the-badge&logo=openapiinitiative&logoColor=white)
-![Kakao API](https://img.shields.io/badge/Kakao%20API-FFCD00?style=for-the-badge&logo=kakao&logoColor=000000)
-
+| 구분 | 사용 도구 |
+|:---:|:---|
+| 언어 | ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) |
+| 데이터 수집 | ![Requests](https://img.shields.io/badge/Requests-2C5BB4?logoColor=white) ![Selenium](https://img.shields.io/badge/Selenium-43B02A?logo=selenium&logoColor=white) |
+| 데이터 처리 | ![Pandas](https://img.shields.io/badge/Pandas-150458?logo=pandas&logoColor=white) ![NumPy](https://img.shields.io/badge/NumPy-013243?logo=numpy&logoColor=white) |
+| 시각화 | ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white) ![Plotly](https://img.shields.io/badge/Plotly-3F4F75?logo=plotly&logoColor=white) |
+| 데이터베이스 | ![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white) ![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-D71F00?logo=sqlalchemy&logoColor=white) |
 
 <br>
 <br>
