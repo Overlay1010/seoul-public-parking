@@ -219,12 +219,68 @@
 | 데이터 처리 | ![Pandas](https://img.shields.io/badge/Pandas-150458?logo=pandas&logoColor=white) ![NumPy](https://img.shields.io/badge/NumPy-013243?logo=numpy&logoColor=white) |
 | 시각화 | ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white) ![Plotly](https://img.shields.io/badge/Plotly-3F4F75?logo=plotly&logoColor=white) |
 | 데이터베이스 | ![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white) ![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-D71F00?logo=sqlalchemy&logoColor=white) |
+<br>
+<br>
+
+</details>
+<br>
+<br>
+
+## 📅 WBS (Work Breakdown Structure)
+
+| 기간 | 작업 내용 | 담당 | 상태 |
+|------|----------|------|------|
+| 06.26 | • 프로젝트 기획 및 주제 선정<br>• READ ME 초안 작성<br>• 폴더 구조 및 개발 순서 설계  | 전원 | ✅ |
+| 06.27 ~ 06.28 | • 개발환경 구축<br>• GitHub Repository 생성<br>• 공공데이터 API 분석 및 전처리 | 임형준/홍지윤 | ✅ |
+| 06.28 ~ 06.30| • 리뷰 크롤링 및 전처리 | 최인영 | ✅ |
+| 06.29 ~ 06.30 | • DB 설계 및 테이블 생성 | 최성욱 | ✅ |
+| 06.30 ~ 07.02 | • Streamlit 화면 구현 | 임형준/최성욱 | ✅ |
+| 07.01 ~ 07.02 | • 리뷰 분석 기능 구현 | 전원 | ✅ |
+| 07.01 ~ 07.02 | • UI 개선 및 기능 통합 | 전원 | ✅ |
+| 07.01 ~ 07.03 | • 테스트 및 README 작성 | 전원 | ✅ |
 
 <br>
 <br>
 
-## 🌳 프로젝트 구조
+## 📋 요구사항 명세서
 
+| ID | 기능 | 설명 | 구현 |
+|----|------|------|:------:
+| FR-01 | 주차장 검색 | 이름, 주소, 지하철역으로 검색 |  ✅ |
+| FR-02 | 주차장 목록 조회 | 검색 결과 목록 표시 | ✅ |
+| FR-03 | 지도 표시 | 검색 결과를 지도에 표시 |  ✅ |
+| FR-04 | 상세 정보 조회 | 요금, 주차면수, 운영시간 조회 | ✅ |
+| FR-05 | 리뷰 조회 | 카카오맵 리뷰 페이지 연결 | ✅ |
+| FR-06 | 리뷰 분석 | 평점, 리뷰수, 요약 표시 | ✅ |
+| FR-07 | 전기차 충전 여부 | 충전기 설치 여부 표시 | ✅ |
+| FR-08 | 혼잡도 분석 | 리뷰 기반 혼잡도 제공 | ✅ |
+| FR-09 | 차량 제한 조회 | 차량번호 끝자리 조회 | ✅ |
+
+<br>
+<br>
+
+## 🖇️ERD
+
+<img width="1180" height="832" alt="erd" src="https://github.com/user-attachments/assets/7c3b5507-5401-4371-864c-72782b12852b" />
+
+## 테이블 관계
+
+```
+subway_station  1 : N  parking_score    (최근접역 매칭)
+
+parking  1 : 1  parking_score    (난이도 점수)
+parking  1 : 1  parking_review   (카카오맵 리뷰 요약)
+parking  1 : N  user_review      (사용자 작성 리뷰)
+
+```
+
+<br>
+<br>
+
+### 📋 주요 프로시저
+
+
+# 🌳 프로젝트 구조
 ```text
 📁 parking_project/
 ├── 📁 api/                          # 공공데이터 API 수집
@@ -277,66 +333,6 @@
 ├── .env                             # API 키·DB 접속정보 (git 미포함)
 └── README.md
 ```
-
-</details>
-<br>
-<br>
-
-## 📅 WBS (Work Breakdown Structure)
-
-| 기간 | 작업 내용 | 담당 | 상태 |
-|------|----------|------|------|
-| 06.26 | • 프로젝트 기획 및 주제 선정<br>• READ ME 초안 작성<br>• 폴더 구조 및 개발 순서 설계  | 전원 | ✅ |
-| 06.27 ~ 06.28 | • 개발환경 구축<br>• GitHub Repository 생성<br>• 공공데이터 API 분석 및 전처리 | 임형준/홍지윤 | ✅ |
-| 06.28 ~ 06.30| • 리뷰 크롤링 및 전처리 | 최인영 | ✅ |
-| 06.29 ~ 06.30 | • DB 설계 및 테이블 생성 | 최성욱 | ✅ |
-| 06.30 ~ 07.02 | • Streamlit 화면 구현 | 임형준/최성욱 | ✅ |
-| 07.01 ~ 07.02 | • 리뷰 분석 기능 구현 | 전원 | ✅ |
-| 07.01 ~ 07.02 | • UI 개선 및 기능 통합 | 전원 | ✅ |
-| 07.01 ~ 07.03 | • 테스트 및 README 작성 | 전원 | ✅ |
-
-<br>
-<br>
-
-## 📋 요구사항 명세서
-
-| ID | 기능 | 설명 | 구현 |
-|----|------|------|:------:
-| FR-01 | 주차장 검색 | 이름, 주소, 지하철역으로 검색 |  ✅ |
-| FR-02 | 주차장 목록 조회 | 검색 결과 목록 표시 | ✅ |
-| FR-03 | 지도 표시 | 검색 결과를 지도에 표시 |  ✅ |
-| FR-04 | 상세 정보 조회 | 요금, 주차면수, 운영시간 조회 | ✅ |
-| FR-05 | 리뷰 조회 | 카카오맵 리뷰 페이지 연결 | ✅ |
-| FR-06 | 리뷰 분석 | 평점, 리뷰수, 요약 표시 | ✅ |
-| FR-07 | 전기차 충전 여부 | 충전기 설치 여부 표시 | ✅ |
-| FR-08 | 혼잡도 분석 | 리뷰 기반 혼잡도 제공 | ✅ |
-| FR-09 | 차량 제한 조회 | 차량번호 끝자리 조회 | ✅ |
-
-<br>
-<br>
-
-
-## 🖇️ERD
-
-<img width="1180" height="832" alt="erd" src="https://github.com/user-attachments/assets/7c3b5507-5401-4371-864c-72782b12852b" />
-
-## 테이블 관계
-
-```
-subway_station  1 : N  parking_score    (최근접역 매칭)
-
-parking  1 : 1  parking_score    (난이도 점수)
-parking  1 : 1  parking_review   (카카오맵 리뷰 요약)
-parking  1 : N  user_review      (사용자 작성 리뷰)
-
-```
-
-<br>
-<br>
-
-
-
-## 📋 주요 프로시저
 
 ```mermaid
 flowchart TD
