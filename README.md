@@ -446,8 +446,12 @@ streamlit run streamlit/app.py
 <br>
 <br>
 
+## 7) 📊 데이터 출처
 
-
+- 서울시 공영주차장 기본정보: [서울 열린데이터광장 - 서울특별시 공영주차장 안내 정보](https://data.seoul.go.kr/dataList/OA-13122/S/1/datasetView.do)
+- 전기차 충전소 정보: [공공데이터포털 - 한국환경공단_전기자동차 충전소 정보](https://www.data.go.kr/data/15076352/openapi.do)
+- 주소 → 좌표 지오코딩: [카카오 디벨로퍼스 - 로컬 API](https://developers.kakao.com/docs/latest/ko/local/dev-guide)
+- 주차장 리뷰(별점 · 리뷰수): [카카오맵](https://map.kakao.com/) / [구글맵](https://www.google.co.kr/maps) 크롤링(Selenium)
 
 <br>
 <br>
