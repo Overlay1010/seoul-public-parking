@@ -27,10 +27,10 @@
 
 <tr>
     <th width="120"></th>
-    <th width="180"><img src="https://github.com/user-attachments/assets/a6fd2647-df55-40e0-85dc-144849a75b89" width="100"></th>
-    <th width="180"><img src="https://github.com/user-attachments/assets/3a739202-6d82-407f-a399-490483f134da" width="100"></th>
-    <th width="180"><img src="https://github.com/user-attachments/assets/b0f2f669-a4c7-4f87-8156-06b65370bd21" width="100"></th>
-    <th width="180"><img src="https://github.com/user-attachments/assets/ea3dbb12-e67b-4a40-a5d6-b20fd1c845e8" width="100"></th>
+    <th width="180"><img src="https://github.com/user-attachments/assets/a6fd2647-df55-40e0-85dc-144849a75b89" width="100" height="100"></th>></th>
+    <th width="180"><img src="https://github.com/user-attachments/assets/3a739202-6d82-407f-a399-490483f134da" width="100" height="100"></th>></th>
+    <th width="180"><img src="https://github.com/user-attachments/assets/b0f2f669-a4c7-4f87-8156-06b65370bd21" width="100" height="100"></th>></th>
+    <th width="180"><img src="https://github.com/user-attachments/assets/ea3dbb12-e67b-4a40-a5d6-b20fd1c845e8" width="100" height="100"></th>></th>
 
 </tr>
 
