@@ -487,7 +487,7 @@ Streamlit 실행
 <br>
 
 <p align="center">
-  <img src="image/9.gif" width="900">
+  <img src="image/9.gif" width="300">
 </p>
 
 [차량5부제 : 내 차 확인하기]
