@@ -416,8 +416,6 @@ pip install -r requirements.txt
 
 #### 4) .env 설정
 ```text
-프로젝트 루트에 `.env` 파일을 만들고 아래 값을 채워주세요. (`.env`는 git에 포함되지 않습니다)
-\`\`\`env
 # DB 접속 정보
 DB_HOST=localhost
 DB_PORT=3306
