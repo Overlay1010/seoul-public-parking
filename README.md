@@ -381,7 +381,9 @@ Streamlit 실행
 <br>
 ### [내 위치 찾기 시연]
 
-<img width="1646" height="776" alt="6" src="https://github.com/user-attachments/assets/f5187749-ed46-4b6a-9733-747efb35bc01" />
+<p align="center">
+  <img src="images/6.gif" width="900">
+</p>
 
 <br>
 <br>
