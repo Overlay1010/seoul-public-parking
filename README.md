@@ -1,4 +1,4 @@
-# 🛻 서울시 스마트 공영주차장 정보 시스템 1차 프로젝트
+<img width="1646" height="776" alt="6" src="https://github.com/user-attachments/assets/97afbe1d-b3cb-45a5-8585-0f2e6da2a207" /># 🛻 서울시 스마트 공영주차장 정보 시스템 1차 프로젝트
 
 🔗 [![GitHub](https://img.shields.io/badge/GitHub-Repository-black?logo=github)](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN34-1st-6Team)
 
@@ -347,22 +347,33 @@ Streamlit 실행
 
 ## 📈수행결과(테스트 및 시연 페이지, 캡처본)
 
-<img width="1906" height="897" alt="project_screenshot" src="https://github.com/user-attachments/assets/5ca19c58-9fca-4321-a4a1-0a1014a51d23" />
 
-<img width="1895" height="814" alt="1" src="https://github.com/user-attachments/assets/944d07d4-0dae-4bce-a0a9-e9907e8edbe8" />
+<img width="1895" height="814" alt="1" src="https://github.com/user-attachments/assets/944d07d4-0dae-4bce-a0a9-e9907e8edbe8" /><br>
 
-<img width="1779" height="750" alt="2" src="https://github.com/user-attachments/assets/1c0acf14-053e-4465-bc66-7c210e787ea7" />
+<img width="1779" height="750" alt="2" src="https://github.com/user-attachments/assets/1c0acf14-053e-4465-bc66-7c210e787ea7" /><br>
 
-<img width="1802" height="784" alt="3" src="https://github.com/user-attachments/assets/65b1b2c8-30ad-4458-82fc-30e571177925" />
+<img width="1802" height="784" alt="3" src="https://github.com/user-attachments/assets/65b1b2c8-30ad-4458-82fc-30e571177925" /><br>
 
-<img width="1870" height="783" alt="4" src="https://github.com/user-attachments/assets/34d9b550-f6b2-4456-afba-0c8188809bb6" />
+<img width="1870" height="783" alt="4" src="https://github.com/user-attachments/assets/34d9b550-f6b2-4456-afba-0c8188809bb6" /><br>
+
+<img width="1337" height="761" alt="5" src="https://github.com/user-attachments/assets/7abc6cdb-f5be-4ca6-b646-31b09e1a257d" /><br>
+
+<img width="1646" height="776" alt="6" src="https://github.com/user-attachments/assets/f5187749-ed46-4b6a-9733-747efb35bc01" />
+
+<img width="1634" height="882" alt="8" src="https://github.com/user-attachments/assets/ee417405-6135-452d-b62f-1e6ee47fbfc1" />
+
+<img width="289" height="666" alt="9" src="https://github.com/user-attachments/assets/74719c80-6cf8-489f-b817-83c6aa55a164" />
 
 
 
 
 
 
-실행 gif 넣을 예정
+
+
+
+
+
 <br><br>
 
 ## 💭 프로젝트 회고
