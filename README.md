@@ -341,9 +341,6 @@ Streamlit 실행
 
 
 
-## 📸 실행 화면
-
-<img width="1906" height="897" alt="project_screenshot" src="https://github.com/user-attachments/assets/5ca19c58-9fca-4321-a4a1-0a1014a51d23" />
 
 <br>
 <br>
@@ -351,6 +348,18 @@ Streamlit 실행
 ## 📈수행결과(테스트 및 시연 페이지, 캡처본)
 
 <img width="1906" height="897" alt="project_screenshot" src="https://github.com/user-attachments/assets/5ca19c58-9fca-4321-a4a1-0a1014a51d23" />
+
+<img width="1895" height="814" alt="1" src="https://github.com/user-attachments/assets/944d07d4-0dae-4bce-a0a9-e9907e8edbe8" />
+
+<img width="1779" height="750" alt="2" src="https://github.com/user-attachments/assets/1c0acf14-053e-4465-bc66-7c210e787ea7" />
+
+<img width="1802" height="784" alt="3" src="https://github.com/user-attachments/assets/65b1b2c8-30ad-4458-82fc-30e571177925" />
+
+<img width="1870" height="783" alt="4" src="https://github.com/user-attachments/assets/34d9b550-f6b2-4456-afba-0c8188809bb6" />
+
+
+
+
 
 
 실행 gif 넣을 예정
