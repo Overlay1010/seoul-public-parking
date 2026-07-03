@@ -277,7 +277,7 @@ parking  1 : N  user_review      (사용자 작성 리뷰)
 # 📋 주요 프로시저
 ## 🌳 프로젝트 구조
 ```text
-📁 parking_project/
+📁 SKN34-1st-6Team/
 ├── 📁 api/                          # 공공데이터 API 수집
 │   ├── parking_api.py               # 공영주차장 기본정보 수집
 │   └── ev_api.py                    # 전기차 충전소 정보 수집
