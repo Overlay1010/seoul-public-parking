@@ -187,7 +187,7 @@ elif user_lat is not None and user_lng is not None:
     within_radius = dist_df[dist_df["distance_km"] <= NEARBY_RADIUS_KM]
     if within_radius.empty:
         filtered = dist_df.head(5)
-        st.warning(f"반경 {NEARBY_RADIUS_KM:.0f}km 안에 주차장이 없어서, 가장 가까운 5곳을 대신 보여드려요.")
+        st.warning(f"반경 {NEARBY_RADIUS_KM:.0f}km 안에 주차장이 없어서, 가장 가까운 5곳을 대신 보여드릴게요.")
     else:
         filtered = within_radius.head(NEARBY_MAX_COUNT)
 
