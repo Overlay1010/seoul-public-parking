@@ -1,9 +1,7 @@
--- ============================================================
 -- parking_project 데이터베이스 스키마 (DDL)
 -- 서울시 공영·사영 주차장 통합 정보 서비스
 -- 원본: database/create_table.py, create_review_table.py,
 --       create_user_review_table.py
--- ============================================================
 
 CREATE DATABASE IF NOT EXISTS `parking_project`
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
