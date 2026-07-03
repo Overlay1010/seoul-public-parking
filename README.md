@@ -16,7 +16,7 @@
 
 <tr>
     <th width="120">구분</th>
-    <th width="180">임형준</th>
+    <th width="180">👑임형준</th>
     <th width="180">최성욱</th>
     <th width="180">최인영</th>
     <th width="180">홍지윤</th>
