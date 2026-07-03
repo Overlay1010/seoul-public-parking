@@ -35,13 +35,13 @@
     <th>담당</th>
     <td>
         ● DateBase 구축,적재<br>
-        ● Streamlit 설계,구현<br>
+        ● Streamlit 설계<br>
         ● PreProcessing<br>
         ● 기능 구현
     </td>
     <td>
-        ● API<br>
         ● 프로젝트 설계<br>
+        ● API<br>
         ● PreProcessing<br>
         ● 기능 구현
     </td>
