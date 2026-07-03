@@ -31,31 +31,29 @@
 </tr>
 
 <tr>
+    <tr>
     <th>담당</th>
     <td>
-        ● Streamlit<br>
-        ● API<br>
-        ● DB<br>
-        ● Preprocessing<br>
-        ● ReadMe
-    </td>
-    <td>
-        ● Streamlit<br>
-        ● API<br>
-        ● DB<br>
-        ● Preprocessing<br>
-        ● ReadMe
-    </td>
-    <td>
-        ● 리뷰 크롤링<br>
+        ● DateBase 구축,적재<br>
+        ● Streamlit 설계,구현<br>
+        ● PreProcessing<br>
         ● 기능 구현
     </td>
     <td>
         ● API<br>
-        ● DB<br>
-        ● Preprocessing<br>
-        ● ReadMe
+        ● 프로젝트 설계<br>
+        ● PreProcessing<br>
+        ● 기능 구현
     </td>
+    <td>
+        ● 리뷰 크롤링,전처리<br>
+        ● PreProcessing<br>
+        ● 기능 구현
+    </td>
+    <td>
+        ● API<br>
+        ● PreProcessing<br>
+        ● ReadMe
 </tr>
 
 <tr>
