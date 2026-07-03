@@ -286,11 +286,11 @@
 | 기간 | 작업 내용 | 담당 | 상태 |
 |------|----------|------|------|
 | 06.26 | • 프로젝트 기획 및 주제 선정<br>• READ ME 초안 작성<br>• 폴더 구조 및 개발 순서 설계  | 전원 | ✅ |
-| 06.27 ~ 06.28 | • 개발환경 구축<br>• GitHub Repository 생성<br>• 공공데이터 API 분석 및 전처리 | API | ✅ |
-| 06.28 ~ 06.30| • 리뷰 크롤링 및 전처리 | Preprocessing | ✅ |
-| 06.29 ~ 06.30 | • DB 설계 및 테이블 생성 | DB | ✅ |
-| 06.30 ~ 07.02 | • Streamlit 화면 구현 | Streamlit | ✅ |
-| 07.01 ~ 07.02 | • 리뷰 분석 기능 구현 | Streamlit / API | ✅ |
+| 06.27 ~ 06.28 | • 개발환경 구축<br>• GitHub Repository 생성<br>• 공공데이터 API 분석 및 전처리 | 임형준/홍지윤 | ✅ |
+| 06.28 ~ 06.30| • 리뷰 크롤링 및 전처리 | 최인영 | ✅ |
+| 06.29 ~ 06.30 | • DB 설계 및 테이블 생성 | 최성욱 | ✅ |
+| 06.30 ~ 07.02 | • Streamlit 화면 구현 | 임형준/최성욱 | ✅ |
+| 07.01 ~ 07.02 | • 리뷰 분석 기능 구현 | 전원 | ✅ |
 | 07.01 ~ 07.02 | • UI 개선 및 기능 통합 | 전원 | ✅ |
 | 07.01 ~ 07.03 | • 테스트 및 README 작성 | 전원 | ✅ |
 
@@ -397,13 +397,14 @@ cd SKN34-1st-6Team
 ```
 ## 2) 가상환경 생성 및 실행
 ```text
-bash
 # Windows
+bash
 python -m venv parking_venv
 parking_venv\\Scripts\\activate
 ```
 ```text
 # macOS / Linux
+bash
 python -m venv parking_venv
 source parking_venv/bin/activate
 ```
