@@ -350,52 +350,64 @@ Streamlit 실행
 
 ## 📈수행결과(테스트 및 시연 페이지, 캡처본)
 
-
-<img width="1895" height="814" alt="1" src="https://github.com/user-attachments/assets/944d07d4-0dae-4bce-a0a9-e9907e8edbe8" /><br>
-
+<p align="center">
+  <img src="image/1.png" width="900">
+</p>
 <br>
 <br>
 ### [Home]
 
-<img width="1779" height="750" alt="2" src="https://github.com/user-attachments/assets/1c0acf14-053e-4465-bc66-7c210e787ea7" /><br>
+<p align="center">
+  <img src="image/2.png" width="900">
+</p>
 
 <br>
 <br>
 ### [혼잡도]
 
-<img width="1802" height="784" alt="3" src="https://github.com/user-attachments/assets/65b1b2c8-30ad-4458-82fc-30e571177925" /><br>
+<p align="center">
+  <img src="image/3.png" width="900">
+</p>
 
 <br>
 <br>
 ### [확대 map]
 
-<img width="1870" height="783" alt="4" src="https://github.com/user-attachments/assets/34d9b550-f6b2-4456-afba-0c8188809bb6" /><br>
+<p align="center">
+  <img src="image/d4.png" width="900">
+</p>
 
 <br>
 <br>
 ### [주차장 정보]
 
-<img width="1337" height="761" alt="5" src="https://github.com/user-attachments/assets/7abc6cdb-f5be-4ca6-b646-31b09e1a257d" /><br>
+<p align="center">
+  <img src="image/5.gif" width="900">
+</p>
 
 <br>
 <br>
 ### [내 위치 찾기 시연]
 
 <p align="center">
-  <img src="images/6.gif" width="900">
+  <img src="image/6.gif" width="900">
 </p>
 
 <br>
 <br>
 ### [로드뷰]
 
-<img width="1634" height="882" alt="8" src="https://github.com/user-attachments/assets/ee417405-6135-452d-b62f-1e6ee47fbfc1" />
+<p align="center">
+  <img src="image/8.gif" width="900">
+</p>
 
 <br>
 <br>
 ### [카카오 리뷰 이동]
 
-<img width="289" height="666" alt="9" src="https://github.com/user-attachments/assets/74719c80-6cf8-489f-b817-83c6aa55a164" />
+<p align="center">
+  <img src="image/9.gif" width="900">
+</p>
 
 <br>
 <br>
